@@ -373,7 +373,7 @@ body.mobile .stat .bar.mp{height:9px}
 body.mobile .stat .meta{font-size:12px;gap:8px}
 body.mobile .stat .btns{gap:4px}
 body.mobile .stat .btns .btn.sm{font-size:14px;padding:6px 8px;min-height:50px;min-width:calc(50% - 4px);box-shadow:none}
-#dexBtn,#advBtn,#noticeBtn,#craftBtn,#dailyBtn,#stashBtn,#cashBtn,#sortBtn,#selBtn{display:none!important}
+#dexBtn,#advBtn,#noticeBtn,#craftBtn,#dailyBtn,#stashBtn,#cashBtn,#sortBtn,#selBtn,#bagBtn{display:none!important}
 body.mobile .hk{display:none}
 body.mobile .stat .meta{display:none}
 body.mobile .online{position:fixed;right:max(10px,env(safe-area-inset-right,0px));top:calc(8px + env(safe-area-inset-top,0px));min-width:0;padding:4px 8px}
@@ -5822,17 +5822,37 @@ let trailT=0;function stepTrail(dt){const id=me.cos&&me.cos.trail;if(!id||!me.mo
   const cols=C[4][0]==='rainbow'?[['#ff5a5a','#ffd35a','#5affb0','#5ab8ff','#c08aff'][Math.floor(performance.now()/120)%5]]:C[4];burst(me.x+(Math.random()-.5)*4,me.y,1,cols,8,.7,1,-6)}
 {const u0=update;update=function(dt,t){const r=u0(dt,t);try{stepTrail(dt);if(Z&&Z.door&&!Z.door.used&&!interact&&Math.hypot(me.x-Z.door.x,me.y-(Z.door.y-8))<30)interact={label:'샛길 문 열기 (E)',fn:openDoor}}catch(e){}return r}}
 
-/* 캐시상점 바로가기 (G006: 메인 화면에 앱 아이콘처럼) */
-{const st=document.createElement('style');st.textContent=`#cashFab{position:fixed;z-index:4;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:grid;justify-items:center;gap:2px;background:none;border:0;padding:0;cursor:pointer;font:inherit;color:#fff;pointer-events:auto}
-#cashFab .ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:28px;background:linear-gradient(145deg,#ff9ad8,#9a6aff 55%,#5ab8ff);box-shadow:0 0 0 2px #1b1530,0 4px 12px #0008,inset 0 2px 0 #ffffff55}
-#cashFab .lb{font-size:13px;text-shadow:0 1px 2px #000,0 0 4px #000}
-#cashFab .dot{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:#ff3a3a;box-shadow:0 0 0 2px #1b1530;font-size:11px;line-height:18px;text-align:center}
-#cashFab:active .ic{transform:scale(.94)}
-body.mobile #cashFab{bottom:auto;top:calc(40% + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px))}
-body.mobile #cashFab .ic{width:50px;height:50px;font-size:24px;border-radius:14px}`;document.head.appendChild(st);
- const b=document.createElement('button');b.type='button';b.id='cashFab';b.hidden=true;b.setAttribute('aria-label','캐시상점');b.innerHTML='<span class="ic">💎</span><span class="lb">상점</span><span class="dot" hidden>!</span>';
- b.addEventListener('click',e=>{e.currentTarget.blur();if(!$('cash').hidden){closePanels();return}togglePanel('cash')});document.body.appendChild(b);
- setInterval(()=>{try{const ok=started&&featOpen(unlLv('cashBtn'));b.hidden=!ok;if(ok){let free=false;try{free=!csState().free}catch(e){}b.querySelector('.dot').hidden=!free}}catch(e){}},1000)}
+/* 메인 화면 앱 아이콘 (G006): 💎 상점 · 🎒 가방 · ✨ 스킬 */
+{const st=document.createElement('style');st.textContent=`#appDock{position:fixed;z-index:7;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column-reverse;gap:10px;pointer-events:none}
+#appDock .app{position:relative;display:grid;justify-items:center;gap:2px;background:none;border:0;padding:0;cursor:pointer;font:inherit;color:#fff;pointer-events:auto}
+#appDock .ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:28px;box-shadow:0 0 0 2px #1b1530,0 4px 12px #0008,inset 0 2px 0 #ffffff55}
+#appDock .lb{font-size:13px;text-shadow:0 1px 2px #000,0 0 4px #000}
+#appDock .dot{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:#ff3a3a;box-shadow:0 0 0 2px #1b1530;font-size:11px;line-height:18px;text-align:center}
+#appDock .app:active .ic{transform:scale(.94)}
+body.mobile #appDock{bottom:auto;top:calc(30% + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));flex-direction:column;gap:8px}
+body.mobile #appDock .ic{width:48px;height:48px;font-size:23px;border-radius:14px}
+#skillBook{box-sizing:border-box;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:61;width:min(560px,96vw);max-height:84vh;overflow:auto;background:#1b1530f4;border:2px solid #7ff0ff;border-radius:10px;padding:12px 14px;color:#fff;font-size:14px;box-shadow:0 8px 40px #000a}
+#skillBook .sr{display:grid;grid-template-columns:40px 1fr;gap:4px 10px;align-items:center;border-bottom:1px solid #ffffff18;padding:7px 0}
+#skillBook .sr img{width:32px;height:32px;image-rendering:pixelated;background:#222a4c;border:2px solid #0b0e1c;padding:2px}
+#skillBook .sr b{font-weight:400;font-size:15px;color:#7ff0ff}#skillBook .sr small{grid-column:2;color:#cfc8e8;white-space:pre-line;line-height:1.4}
+body.mobile #skillBook{top:calc(50px + env(safe-area-inset-top,0px));transform:translateX(-50%);max-height:calc(100% - 290px)}`;document.head.appendChild(st);
+ const dock=document.createElement('div');dock.id='appDock';document.body.appendChild(dock);
+ const mk=(id,emo,lab,bg,fn)=>{const b=document.createElement('button');b.type='button';b.className='app';b.id=id;b.hidden=true;b.setAttribute('aria-label',lab);b.innerHTML=`<span class="ic" style="background:${bg}">${emo}</span><span class="lb">${lab}</span><span class="dot" hidden>!</span>`;b.addEventListener('click',e=>{e.currentTarget.blur();fn()});dock.appendChild(b);return b};
+ const cashB=mk('cashFab','💎','상점','linear-gradient(145deg,#ff9ad8,#9a6aff 55%,#5ab8ff)',()=>{if(!$('cash').hidden){closePanels();return}togglePanel('cash')});
+ const bagB=mk('bagFab','🎒','가방','linear-gradient(145deg,#ffd35a,#ff9a3a 60%,#c2622a)',()=>{if(!$('bag').hidden){closePanels();return}togglePanel('bag')});
+ const skB=mk('skFab','✨','스킬','linear-gradient(145deg,#7ff0ff,#3a8aff 60%,#3a3ab8)',()=>{if($('skillBook')){$('skillBook').remove();return}showSkillBook()});
+ setInterval(()=>{try{bagB.hidden=skB.hidden=!started;const ok=started&&featOpen(unlLv('cashBtn'));cashB.hidden=!ok;if(ok){let free=false;try{free=!csState().free}catch(e){}cashB.querySelector('.dot').hidden=!free}
+   const full=me.bag&&typeof bagMax==='function'&&me.bag.length>=bagMax();bagB.querySelector('.dot').hidden=!full}catch(e){}},1000)}
+function showSkillBook(){closePanels();const el=document.createElement('div');el.id='skillBook';document.body.appendChild(el);
+  const h=document.createElement('div');h.style.cssText='font-size:19px;color:#7ff0ff;margin-bottom:4px';h.textContent='✨ 내 스킬';el.appendChild(h);
+  const p=document.createElement('div');p.style.cssText='color:#cfc8e8;margin-bottom:6px';p.textContent='지금 쓸 수 있는 스킬이에요. 스킬바 버튼(또는 숫자 키)으로 써요. 전직하면 새 스킬이 생겨요.';el.appendChild(p);
+  for(const b of $('skills').querySelectorAll('button.sk')){const t=(b.title||b.getAttribute('aria-label')||'').trim();if(!t)continue;const [first,...rest]=t.split('\n');
+    const r=document.createElement('div');r.className='sr';const im=b.querySelector('img');if(im){const c=im.cloneNode();r.appendChild(c)}else{const s=document.createElement('span');s.textContent=b.textContent.slice(0,2);r.appendChild(s)}
+    const nm=document.createElement('b');nm.textContent=first+(b.classList.contains('lock')?' 🔒':'');r.appendChild(nm);if(rest.length){const sm=document.createElement('small');sm.textContent=rest.join('\n');r.appendChild(sm)}el.appendChild(r)}
+  const row=document.createElement('div');row.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-top:10px';
+  const btn=(t,fn,cls)=>{const b=document.createElement('button');b.type='button';b.className='btn sm '+(cls||'alt');b.textContent=t;b.style.minHeight='36px';b.addEventListener('click',()=>{el.remove();fn()});row.appendChild(b)};
+  btn('전직 (J)',()=>togglePanel('adv'),'');if((me.rb||0)>0)btn('환생 특성',()=>togglePanel('trait'));if(typeof ST_CLS!=='undefined'&&ST_CLS.has(me.cls))btn('스킬 트리',()=>togglePanel('stree'));btn('닫기',()=>{});el.appendChild(row)}
+
 function makeDuel(k){k=Math.max(1,Math.min(DUEL_MAX,k));const T=ABYSS_FROM+9,z=makeArena(T);
   z.id='pv'+k;z.duel=k;z.hpMul=duelHp(k);z.dmgMul=duelDmg(k);z.expMul=3;
   z.title=`대련장 ${k}단계`;z.sub=`PK ${DUEL_N}명 + 챔피언 · 체력 x${duelHp(k).toFixed(1)} · 공격 x${duelDmg(k).toFixed(1)} (심연 10단계 PK 기준) · 챔피언을 쓰러뜨리면 다음 단계`;return z}
@@ -6596,7 +6616,7 @@ const typing=()=>document.activeElement&&['INPUT','TEXTAREA'].includes(document.
 let interact=null;
 addEventListener('keydown',e=>{
   if(!started)return;
-  if(e.key==='Escape'){if(typing())document.activeElement.blur();closePanels();$('coloRes')?.remove();$('partyBox')?.remove();return}
+  if(e.key==='Escape'){if(typing())document.activeElement.blur();closePanels();$('coloRes')?.remove();$('partyBox')?.remove();$('skillBook')?.remove();return}
   if(typing())return;
   if(e.key==='Enter'){e.preventDefault();$('cin').focus();return}
   if(e.code==='KeyI'){togglePanel('bag');return}
@@ -7149,7 +7169,7 @@ function buyPet(P){if(me.pets.includes(P.id))return;if(countItem('dust')<P.price
 const PANELS=['bag','shop','dmenu','dex','opt','cash','adv','hell','notice','tower','train','hub','craft','trait','rift','daily','stash','duel','realm','ud','rraid','stree','bsr'];
 const RENDER={bsr:()=>renderBsr(),stree:()=>renderSTree(),rraid:()=>renderRaid(),stash:()=>renderStash(),daily:()=>renderDaily(),trait:()=>renderTrait(),rift:()=>renderRift(),duel:()=>renderDuel(),realm:()=>renderRealm(),ud:()=>renderUD(),craft:()=>renderCraft(),hub:()=>renderHub(),train:()=>renderTrain(),tower:()=>renderTower(),notice:()=>renderNotice(),hell:()=>renderHell(),adv:()=>renderAdv(),cash:()=>renderCash(),opt:()=>renderOpt(),bag:()=>renderBag(),shop:()=>renderShop(),dmenu:()=>renderDungeons(),dex:()=>renderDex()};
 function togglePanel(id){const el=$(id),open=el.hidden;closePanels();if(open){el.hidden=false;RENDER[id]()}}
-function closePanels(){PANELS.forEach(id=>$(id).hidden=true);sel=null;$('partyBox')?.remove();$('deathBox')?.remove();$('toast')?.classList.remove('mini');$('trophyBox')?.remove();$('insBox')?.remove();$('npcBox')?.remove()}
+function closePanels(){PANELS.forEach(id=>$(id).hidden=true);sel=null;$('skillBook')?.remove();$('partyBox')?.remove();$('deathBox')?.remove();$('toast')?.classList.remove('mini');$('trophyBox')?.remove();$('insBox')?.remove();$('npcBox')?.remove()}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{closePanels();b.blur()}));
 $('bagBtn').addEventListener('click',e=>{togglePanel('bag');e.currentTarget.blur()});
 $('dexBtn').addEventListener('click',e=>{togglePanel('dex');e.currentTarget.blur()});
