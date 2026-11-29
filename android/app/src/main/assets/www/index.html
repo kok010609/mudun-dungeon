@@ -5785,7 +5785,7 @@ function openDoor(){const d=Z.door;if(!d||d.used)return;d.used=true;const E=DOOR
 function drawDoor(c,t){const d=Z.door;if(!d||d.used)return;const x=Math.round(d.x-cam.x),y=Math.round(d.y-cam.y),g=.6+.4*Math.sin(t*3);
   rect(c,x-10,y-28,20,28,'#1b1530');rect(c,x-8,y-26,16,26,'#3a2a6a');rect(c,x-6,y-24,12,24,`rgba(192,138,255,${g})`);rect(c,x-4,y-22,8,20,'#e8d8ff');rect(c,x-10,y-30,20,3,'#1b1530');rect(c,x-7,y-32,14,3,'#5a4a8a');
   rect(c,x+3,y-12,2,2,'#ffd35a');for(let i=0;i<3;i++){const a=t*2+i*2.1;rect(c,Math.round(x+Math.cos(a)*14),Math.round(y-14+Math.sin(a)*12),1,1,'#ffffff')}}
-{const ez=enterZone;enterZone=function(id,...a){const r=ez(id,...a);try{if(Z&&isFloor(Z))placeDoor(Z);if(Z&&isFloor(Z))setTimeout(()=>{try{const R=dRule();toast(`오늘의 던전 규칙 · ${R[1]}: ${R[2]}`,2600)}catch(e){}},900)}catch(e){}return r}}
+{const ez=enterZone;enterZone=function(id,...a){const r=ez(id,...a);try{if(Z&&isFloor(Z))placeDoor(Z);if(Z&&isFloor(Z))setTimeout(()=>{try{const R=dRule();toast(`📅 오늘의 규칙 · ${R[1]}`,2600);sys(`📅 오늘의 던전 규칙 · ${R[1]}: ${R[2]}`)}catch(e){}},900)}catch(e){}return r}}
 /* ---- 동료 원정대 · 동료 레벨 ---- */
 const EXP_H=[1,4,8],COMP_LV_MAX=30;
 const compLv=id=>((me.party&&me.party.lv)||{})[id]||0;
@@ -5821,6 +5821,18 @@ for(const c of COS.slice(-9)){COS_BY[c[0]]=c;NEW_CASH.add(c[0])}COS_CAT.trail='�
 let trailT=0;function stepTrail(dt){const id=me.cos&&me.cos.trail;if(!id||!me.moving||me.dead)return;trailT-=dt;if(trailT>0)return;trailT=.09;const C=COS_BY[id];if(!C)return;
   const cols=C[4][0]==='rainbow'?[['#ff5a5a','#ffd35a','#5affb0','#5ab8ff','#c08aff'][Math.floor(performance.now()/120)%5]]:C[4];burst(me.x+(Math.random()-.5)*4,me.y,1,cols,8,.7,1,-6)}
 {const u0=update;update=function(dt,t){const r=u0(dt,t);try{stepTrail(dt);if(Z&&Z.door&&!Z.door.used&&!interact&&Math.hypot(me.x-Z.door.x,me.y-(Z.door.y-8))<30)interact={label:'샛길 문 열기 (E)',fn:openDoor}}catch(e){}return r}}
+
+/* 캐시상점 바로가기 (G006: 메인 화면에 앱 아이콘처럼) */
+{const st=document.createElement('style');st.textContent=`#cashFab{position:fixed;z-index:4;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:grid;justify-items:center;gap:2px;background:none;border:0;padding:0;cursor:pointer;font:inherit;color:#fff;pointer-events:auto}
+#cashFab .ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:28px;background:linear-gradient(145deg,#ff9ad8,#9a6aff 55%,#5ab8ff);box-shadow:0 0 0 2px #1b1530,0 4px 12px #0008,inset 0 2px 0 #ffffff55}
+#cashFab .lb{font-size:13px;text-shadow:0 1px 2px #000,0 0 4px #000}
+#cashFab .dot{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:#ff3a3a;box-shadow:0 0 0 2px #1b1530;font-size:11px;line-height:18px;text-align:center}
+#cashFab:active .ic{transform:scale(.94)}
+body.mobile #cashFab{bottom:auto;top:calc(40% + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px))}
+body.mobile #cashFab .ic{width:50px;height:50px;font-size:24px;border-radius:14px}`;document.head.appendChild(st);
+ const b=document.createElement('button');b.type='button';b.id='cashFab';b.hidden=true;b.setAttribute('aria-label','캐시상점');b.innerHTML='<span class="ic">💎</span><span class="lb">상점</span><span class="dot" hidden>!</span>';
+ b.addEventListener('click',e=>{e.currentTarget.blur();if(!$('cash').hidden){closePanels();return}togglePanel('cash')});document.body.appendChild(b);
+ setInterval(()=>{try{const ok=started&&featOpen(unlLv('cashBtn'));b.hidden=!ok;if(ok){let free=false;try{free=!csState().free}catch(e){}b.querySelector('.dot').hidden=!free}}catch(e){}},1000)}
 function makeDuel(k){k=Math.max(1,Math.min(DUEL_MAX,k));const T=ABYSS_FROM+9,z=makeArena(T);
   z.id='pv'+k;z.duel=k;z.hpMul=duelHp(k);z.dmgMul=duelDmg(k);z.expMul=3;
   z.title=`대련장 ${k}단계`;z.sub=`PK ${DUEL_N}명 + 챔피언 · 체력 x${duelHp(k).toFixed(1)} · 공격 x${duelDmg(k).toFixed(1)} (심연 10단계 PK 기준) · 챔피언을 쓰러뜨리면 다음 단계`;return z}
