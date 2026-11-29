@@ -2308,7 +2308,7 @@ function burst(x,y,n,cols,sp=60,life=.6,size=1,grav=30){n=Math.max(1,Math.ceil(n
 function hitMon(m,d,kx,ky,col){if(m.dead)return;if(m.vtP&&d>0)vtAcc+=Math.min(d,m.hp);const D=MONLIST[m.type];if(udOn()){if(D.boss&&pk_('boss'))d=Math.round(d*(1+.25*pk_('boss')));if(pk_('chain')&&!hitMon.ch&&Math.random()<.15){hitMon.ch=1;const o=monsNear(m.x,m.y-8,90).find(x=>x!==m&&!x.dead);if(o){fxs.push({k:'ring',x:o.x,y:o.y,t:0,dur:.25,col:'#ffd35a',r:14});hitMon(o,Math.round(d*.6*pk_('chain')),0,0,'#ffd35a')}hitMon.ch=0}}if(m.stopT>0&&m.stopK==='ice')d*=2;if(m.brandT>0)d=Math.round(d*1.5);if(adv2Id()==='judge'&&UNDEAD.has(D.sp))d=Math.round(d*1.5);const crit=Math.random()<critOf();if(crit){d=Math.round(d*((adv2Id()==='blade'?2.5:1.8)+critOver()));col='#ffd35a'}if(!inDot&&started)sfx(crit?'crit':'hit');
   if(!inDot&&(adv2Id()==='demon'||adv2Id()==='hell')&&!(m.dot&&m.dot.t>0))m.dot={t:3,k:.5,d:Math.max(1,Math.round(d*.1)),c:adv2Id()==='hell'?'#ff6a1a':'#c43aff'};
   const ls=eqSum('ls')+(advOf()?.id==='dark'?.05:0)+(adv2Id()==='demon'?.1:0)+(adv2Id()==='blood'?.08:0);const ls2=adv3Id()==='bloodking'&&me.hp<me.maxHp*.3?ls*2:ls;if(ls2>0&&!me.dead)me.hp=Math.min(me.maxHp,me.hp+d*ls2);if(me.tr&&me.tr.t_boss&&MONLIST[m.type].boss)d=Math.round(d*(1+me.tr.t_boss*.08));m.hp-=d;if(m.wb){me.wbDmg=(me.wbDmg||0)+d;wbSync(m)}m.flash=0.15;const k=D.boss?0.15:1;m.kx=kx*k;m.ky=ky*k;
-  floatText(m.x+(Math.random()-.5)*6,m.y-(m.h||14),crit?d+'!':String(d),col||'#ffffff',!!col||crit);
+  floatText(m.x+(Math.random()-.5)*6,m.y-(m.h||14),crit?dmgShow(d)+'!':String(dmgShow(d)),col||'#ffffff',!!col||crit);
   burst(m.x,monCY(m),col?7:3,col?[col,'#ffffff']:['#ffffff'],col?80:50,.35);
   onHit3(m,d);
   if((me.runeT||0)>0&&!inDot){const A3=adv3Of();if(A3&&Math.random()<.15){fxs.push({k:'ring',x:m.x,y:monCY(m),t:0,dur:.22,col:A3.col,r:14});burst(m.x,monCY(m),5,[A3.col,'#ffffff','#ffd35a'],130,.4)}}
@@ -7100,6 +7100,9 @@ const critOver=()=>Math.min(2.2,Math.max(0,critOf()-1)*.5);   /* 치명타 100%�
    그 위는 천천히 (예전 표시 20억 → 약 500만). 끝은 없지만 아주 천천히 올라가요. 표시·비교용이고 실제 강함과는 무관. */
 const CP_SCALE=1.22,CP_SOFT=1e6,CP_TOP_RAW=2e9*1.22,CP_TOP_SHOW=5e6;
 function cpShow(raw){const r=Math.max(0,raw)*CP_SCALE;if(r<=CP_SOFT)return Math.round(r);return Math.round(CP_SOFT*(1+(CP_TOP_SHOW/CP_SOFT-1)*Math.log(r/CP_SOFT)/Math.log(CP_TOP_RAW/CP_SOFT)))}
+/* 몬스터를 때리는 숫자도 같은 방식: 2만 5천까지 그대로, 그 위는 천천히 (예전 6,100만 → 약 12만 5천, 1조 → 약 25만) */
+const DMG_SOFT=25000,DMG_TOP_RAW=2e9*1.22/40,DMG_TOP_SHOW=CP_TOP_SHOW/40;
+function dmgShow(d){d=Math.max(0,d);if(d<=DMG_SOFT)return Math.round(d);return Math.round(DMG_SOFT*(1+(DMG_TOP_SHOW/DMG_SOFT-1)*Math.log(d/DMG_SOFT)/Math.log(DMG_TOP_RAW/DMG_SOFT)))}
 const cpRaw=()=>atkOf()*(1+Math.min(1,critOf())*(.8+critOver()))*Math.sqrt(Math.max(1,skillMul()))*2+defOf()*1.5+me.maxHp*.25;
 const cpNow=()=>cpShow(cpRaw());
 function cpIfEquip(i){const s=me.bag[i];if(!s||!isGear(s.id))return null;const it=ITEMS[s.id];if(it.cls&&it.cls!==me.cls)return null;const k=it.kind,sv=[me.eq[k],me.eqE[k],me.eqO[k]],hp=me.hp,mp=me.mp;
