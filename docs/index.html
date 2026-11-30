@@ -5891,6 +5891,12 @@ function renderAccShop(g){const S=accSt(),sl=accSlots();
 {const pd=placeDoor;placeDoor=function(z){pd(z);try{if(!z.door&&isFloor(z)&&accVal('door')>0&&Math.random()<accVal('door')/100/(1-.35)){window._forceDoor=1;try{pd(z)}finally{window._forceDoor=0}}}catch(e){}}}
 {const cr=compRev;compRev=function(id){const v=accVal('comp');return Math.max(5,Math.round(cr(id)*(1-v/100)))}}
 {const er=expReward;expReward=function(id,h){const r=er(id,h),v=accVal('comp');if(v){for(const k in r)r[k]=Math.round(r[k]*(1+v/100))}return r}}
+
+/* 떠 있는 창 맨 위에 항상 보이는 ✕ 닫기 (G007: 모바일에서 아래 닫기 버튼이 스크롤 밖으로 가는 문제) */
+{const st=document.createElement('style');st.textContent=`.topx{position:sticky;top:-12px;z-index:3;display:flex;justify-content:flex-end;height:0;margin:0}.topx button{width:40px;height:40px;margin-top:-4px;margin-right:-6px;border-radius:10px;border:2px solid #0b0e1c;background:#3a3460;color:#fff;font-size:20px;line-height:1;cursor:pointer;box-shadow:0 2px 6px #0008}.topx button:active{transform:scale(.94)}`;document.head.appendChild(st);
+ const IDS=['skillBook','partyBox','insBox','trophyBox','coloRes','deathBox','npcBox'];
+ const fix=()=>{for(const id of IDS){const el=document.getElementById(id);if(!el||el.querySelector(':scope > .topx'))continue;const w=document.createElement('div');w.className='topx';const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','닫기');b.textContent='✕';b.addEventListener('click',()=>{if(id==='npcBox'&&typeof closeNpc==='function')closeNpc();else el.remove()});w.appendChild(b);el.insertBefore(w,el.firstChild)}};
+ new MutationObserver(fix).observe(document.body,{childList:true,subtree:true})}
 function makeDuel(k){k=Math.max(1,Math.min(DUEL_MAX,k));const T=ABYSS_FROM+9,z=makeArena(T);
   z.id='pv'+k;z.duel=k;z.hpMul=duelHp(k);z.dmgMul=duelDmg(k);z.expMul=3;
   z.title=`대련장 ${k}단계`;z.sub=`PK ${DUEL_N}명 + 챔피언 · 체력 x${duelHp(k).toFixed(1)} · 공격 x${duelDmg(k).toFixed(1)} (심연 10단계 PK 기준) · 챔피언을 쓰러뜨리면 다음 단계`;return z}
