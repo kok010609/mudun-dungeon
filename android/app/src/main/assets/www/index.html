@@ -702,8 +702,8 @@ var FB_MODE=false;
       onConnection:(cb,err)=>{const r=db.ref('.info/connected'),f=s=>cb(s.val()===true);r.on('value',f);return()=>r.off('value',f)},
       on:()=>()=>{},emit:()=>Promise.resolve(),connected:()=>true}}
   async function mkDb(){const {db,uid}=await ready;const web=()=>{const e=new Error('web');e.code='web';return Promise.reject(e)};
-    return {doc:p=>{if(p.startsWith('tower/'))return {set:v=>db.ref('tower/'+uid).set(v),get:async()=>{const s=await db.ref('tower/'+uid).once('value');return {exists:s.exists(),data:()=>s.val()}}};return {get:web,set:web}},
-      collection:p=>({orderBy:()=>({limit:n=>({get:async()=>{const s=await db.ref('tower').orderByChild('best').limitToLast(n).once('value');const a=[];s.forEach(c=>{a.push(c.val())});a.sort((x,y)=>(y.best||0)-(x.best||0));return {docs:a.map(v=>({data:()=>v}))}}})})})}}
+    return {doc:p=>{const m=/^(tower|village)\//.exec(p);if(m){const r=db.ref(m[1]+'/'+uid);return {set:v=>r.set(v),get:async()=>{const s=await r.once('value');return {exists:s.exists(),data:()=>s.val()}}}}return {get:web,set:web}},
+      collection:p=>({orderBy:f=>({limit:n=>({get:async()=>{if(p!=='tower'&&p!=='village')return web();const s=await db.ref(p).orderByChild(f).limitToLast(n).once('value');const a=[];s.forEach(c=>{a.push(c.val())});a.sort((x,y)=>(y[f]||0)-(x[f]||0));return {docs:a.map(v=>({data:()=>v}))}}})})})}}
   async function mkUser(){const {uid}=await ready;return {id:async()=>uid,isOwner:()=>false,canEdit:()=>false,can:()=>null}}
   window.claude={use:async n=>{try{return n==='room'?await mkRoom():n==='db'?await mkDb():n==='user'?await mkUser():null}catch(e){return null}}};
 })();
