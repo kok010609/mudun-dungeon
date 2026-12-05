@@ -21,10 +21,22 @@
     },
     "tower": {
       ".read": "auth != null",
-      ".indexOn": ["best"],
+      ".indexOn": [
+        "best"
+      ],
       "$uid": {
         ".write": "auth != null && auth.uid === $uid",
         ".validate": "newData.child('best').isNumber() && newData.child('best').val() >= 0 && newData.child('best').val() <= 100000"
+      }
+    },
+    "village": {
+      ".read": "auth != null",
+      ".indexOn": [
+        "b"
+      ],
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.child('b').isNumber() && newData.child('b').val() >= 0 && newData.child('b').val() <= 1000000"
       }
     }
   }
