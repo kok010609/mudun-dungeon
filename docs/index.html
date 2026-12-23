@@ -763,7 +763,7 @@ const TIERS=[
   {name:'심연의 틈',     pre:'심연의', lv:30,boss:'심연의 군주',   pal:{a:'#8a5aff',A:'#4a2ab8',l:'#d0c0ff',o:'#1a0a4a',e:'#ff6ad8',x:'#5a3aff'},floor:['#3a3456','#2e2846','#4a4268'],wall:['#28223e','#1c182e','#3c3458'],moss:'#6a3ad8',amb:'#08041a',dark:.78},
   {name:'공허의 왕좌',   pre:'공허의', lv:35,boss:'공허의 왕',     pal:{a:'#3ae8e0',A:'#1a8a96',l:'#c8fffa',o:'#04222a',e:'#ffffff',x:'#3ae8e0'},floor:['#2a2e36','#20232a','#3a3f4a'],wall:['#1a1c22','#121318','#2c3038'],moss:'#1a6a6a',amb:'#020408',dark:.82},
 ];
-const zoneName=id=>id==='town'?'마을':id==='wb'?'월드 보스 전장':/^tw/.test(id)?`무한의 탑 ${id.slice(2)}층`:/^vt/.test(id)?`장비 보물고 ${id.slice(2)}단계`:/^tr/.test(id)?`초월의 수련장 ${id.slice(2)}단계`:/^rr/.test(id)?`윤회 보스 레이드 ${id.slice(2)}`:/^bs/.test(id)?`보스 군단 ${id.slice(2)}단계`:/^rf/.test(id)?`장비 보물고`:/^pv/.test(id)?`대련장 ${id.slice(2)}단계`:/^pr/.test(id)?`태초의 영역 ${id.slice(2)}단계`:/^ud/.test(id)?`무한 던전 ${id.slice(2)}층`:TIERS[+id.slice(1)]?.name||'';
+const zoneName=id=>id==='town'?'마을':id==='wb'?'월드 보스 전장':/^tw/.test(id)?`무한의 탑 ${id.slice(2)}층`:/^vt/.test(id)?`장비 보물고 ${id.slice(2)}단계`:/^tr/.test(id)?`초월의 수련장 ${id.slice(2)}단계`:/^rr/.test(id)?`윤회 보스 레이드 ${id.slice(2)}`:/^bs/.test(id)?`보스 군단 ${id.slice(2)}단계`:/^rf/.test(id)?`장비 보물고`:/^pv/.test(id)?`대련장 ${id.slice(2)}단계`:/^pr/.test(id)?`태초의 영역 ${id.slice(2)}단계`:/^cx/.test(id)?`혼돈의 균열 ${id.slice(2)}단계`:/^ud/.test(id)?`무한 던전 ${id.slice(2)}층`:TIERS[+id.slice(1)]?.name||'';
 
 /* ---------- 몬스터 종류 ---------- */
 const SPECIES={
@@ -1840,7 +1840,7 @@ let slot=0;try{slot=Math.max(0,Math.min(999,Math.floor(Number(localStorage.getIt
 const slotKey=i=>i?STORE+':'+i:STORE;
 function loadSlot(i){try{return JSON.parse(localStorage.getItem(slotKey(i)))||{}}catch{return{}}}
 function loadSave(){return loadSlot(slot)}
-function saveObj(){return{pkOn:me.pkOn!==false,vil:me.vil||null,eqKill:me.eqKill||null,retire:me.retire||[],trophy:me.trophy||{},rbStart:me.rbStart||0,rbBest:me.rbBest||0,coDoor:me.coDoor||0,autoDay:me.autoDay||null,party:me.party||null,acc:me.acc||null,fs:me.fs||0,magnet:me.magnet!==false,lowDeco:!!me.lowDeco,lvms:me.lvms||0,trBest:me.trBest||0,trKC:me.trKC||{},eqIL:me.eqIL||{},slotE:me.slotE||{},tlv:me.tlv||0,texp:me.texp||0,ts:Date.now(),rb:me.rb||0,tr:me.tr||{},att:me.att||null,dq:me.dq||null,st:me.st||{},achN:me.achN||0,tlvMax:me.tlvMax||0,revAt:me.revAt||0,cos:me.cos||{own:[]},xb:me.xb||0,db:me.db||0,xb2:me.xb2||0,db2:me.db2||0,pity2:me.pity2||0,bagX:me.bagX||0,pity:me.pity||0,ltd:me.ltd||null,cs:me.cs||null,gseen:me.gseen||null,unl:me.unl||null,gotRd:!!me.gotRd,gotBw:!!me.gotBw,gotKt:!!me.gotKt,gotSp:!!me.gotSp,gotEo:!!me.gotEo,gotNk:!!me.gotNk,ki:Math.round(me.ki||0),bsrBest:me.bsrBest||0,stree:me.stree||{},altar:me.altar||null,gshop:me.gshop||null,eqLk:me.eqLk||{},eqPre:me.eqPre||[],raidClr:me.raidClr||{},rbTP:me.rbTP||0,adv5:me.adv5,adv6:me.adv6,adv7:me.adv7||{},towerBest:me.towerBest||0,duelBest:me.duelBest||0,udBest:me.udBest||0,coloBest:me.coloBest||0,enhV:ENH_VER,ins:me.ins||{a:0,h:0,d:0},wbGot:me.wbGot||0,x10:me.x10||0,evX10:!!me.evX10,eqO:me.eqO,adv3:me.adv3,adv4:me.adv4,awk:Math.floor(me.awk||0),adv2:me.adv2,sk1:!!me.sk1,adv:me.adv,pets:me.pets,petLv:me.petLv||{},pet:me.pet,autoDisOther:!!me.autoDisOther,autoDisSet:me.autoDisSet,adsV:2,autoLoot:!!me.autoLoot,autoEq:!!me.autoEq,autoHp:me.autoHp,autoMp:me.autoMp,autoDis:!!me.autoDis,sbuf:me.sbuf,nick:me.nick,color:me.color,hair:me.hair,cls:me.cls,gotStaff:me.gotStaff,eqE:me.eqE,lvl:me.lvl,exp:me.exp,gold:me.gold,bag:me.bag,eq:me.eq,kills:me.kills,cleared:me.cleared,v:2}}
+function saveObj(){return{pkOn:me.pkOn!==false,chaosBest:me.chaosBest||0,vil:me.vil||null,eqKill:me.eqKill||null,retire:me.retire||[],trophy:me.trophy||{},rbStart:me.rbStart||0,rbBest:me.rbBest||0,coDoor:me.coDoor||0,autoDay:me.autoDay||null,party:me.party||null,acc:me.acc||null,fs:me.fs||0,magnet:me.magnet!==false,lowDeco:!!me.lowDeco,lvms:me.lvms||0,trBest:me.trBest||0,trKC:me.trKC||{},eqIL:me.eqIL||{},slotE:me.slotE||{},tlv:me.tlv||0,texp:me.texp||0,ts:Date.now(),rb:me.rb||0,tr:me.tr||{},att:me.att||null,dq:me.dq||null,st:me.st||{},achN:me.achN||0,tlvMax:me.tlvMax||0,revAt:me.revAt||0,cos:me.cos||{own:[]},xb:me.xb||0,db:me.db||0,xb2:me.xb2||0,db2:me.db2||0,pity2:me.pity2||0,bagX:me.bagX||0,pity:me.pity||0,ltd:me.ltd||null,cs:me.cs||null,gseen:me.gseen||null,unl:me.unl||null,gotRd:!!me.gotRd,gotBw:!!me.gotBw,gotKt:!!me.gotKt,gotSp:!!me.gotSp,gotEo:!!me.gotEo,gotNk:!!me.gotNk,ki:Math.round(me.ki||0),bsrBest:me.bsrBest||0,stree:me.stree||{},altar:me.altar||null,gshop:me.gshop||null,eqLk:me.eqLk||{},eqPre:me.eqPre||[],raidClr:me.raidClr||{},rbTP:me.rbTP||0,adv5:me.adv5,adv6:me.adv6,adv7:me.adv7||{},towerBest:me.towerBest||0,duelBest:me.duelBest||0,udBest:me.udBest||0,coloBest:me.coloBest||0,enhV:ENH_VER,ins:me.ins||{a:0,h:0,d:0},wbGot:me.wbGot||0,x10:me.x10||0,evX10:!!me.evX10,eqO:me.eqO,adv3:me.adv3,adv4:me.adv4,awk:Math.floor(me.awk||0),adv2:me.adv2,sk1:!!me.sk1,adv:me.adv,pets:me.pets,petLv:me.petLv||{},pet:me.pet,autoDisOther:!!me.autoDisOther,autoDisSet:me.autoDisSet,adsV:2,autoLoot:!!me.autoLoot,autoEq:!!me.autoEq,autoHp:me.autoHp,autoMp:me.autoMp,autoDis:!!me.autoDis,sbuf:me.sbuf,nick:me.nick,color:me.color,hair:me.hair,cls:me.cls,gotStaff:me.gotStaff,eqE:me.eqE,lvl:me.lvl,exp:me.exp,gold:me.gold,bag:me.bag,eq:me.eq,kills:me.kills,cleared:me.cleared,v:2}}
 /* ---------- 저장 안전장치 ----------
    ① 다른 창에서 같은 게임이 열리면 이 창은 저장을 멈춤 (옛 창이 새 진행을 덮어써서 아이템이 사라지는 문제 방지)
    ② 15초마다·창을 닫거나 숨길 때 자동 저장  ③ 로그인한 계정은 클라우드(계정)에도 저장 */
@@ -1876,7 +1876,7 @@ const me={x:0,y:0,dir:'down',moving:false,nick:'모험가',color:0,hair:0,lvl:1,
   atkT:-9,atkAt:0,iframe:0,dead:0,bubble:'',bubbleAt:0,bubbleUntil:0,
   cls:'knight',adv:{knight:'',mage:'',rogue:'',archer:'',samurai:'',lancer:'',shaman:'',necro:''},adv2:{knight:'',mage:'',rogue:'',archer:'',samurai:'',lancer:'',shaman:'',necro:''},adv3:{knight:'',mage:'',rogue:'',archer:'',samurai:'',lancer:'',shaman:'',necro:''},adv4:{knight:'',mage:'',rogue:'',archer:'',samurai:'',lancer:'',shaman:'',necro:''},adv5:{knight:'',mage:'',rogue:'',archer:'',samurai:'',lancer:'',shaman:'',necro:''},adv6:{knight:'',mage:'',rogue:'',archer:'',samurai:'',lancer:'',shaman:'',necro:''},adv7:{},rb:0,tr:{},revAt:0,att:null,dq:null,st:{},achN:0,tlvMax:0,cos:{own:[]},xb:0,db:0,bagX:0,pity:0,ltd:null,towerBest:0,duelBest:0,ins:{a:0,h:0,d:0},awk:0,sk1:false,gotStaff:false,pets:[],pet:'',autoDisOther:true,autoDisSet:[],autoLoot:true,autoEq:true,autoDis:false,autoHp:.5,autoMp:.3,sbuf:{},eqE:{},eqO:{},gold:0,bag:[],eq:{weapon:null,helm:null,armor:null,glove:null,boots:null,ring:null,amulet:null,belt:null,pants:null,cape:null,shoulder:null,earring:null,bracelet:null,brooch:null,sub:null,emblem:null},kills:{},cleared:[],buffs:{atk:0,def:0,spd:0,exp:0}};
 const ME0=JSON.parse(JSON.stringify(me));
-function resetMe(){const c=JSON.parse(JSON.stringify(ME0));for(const k in c)me[k]=c[k];me.awakeT=0;me.t4cd=[0,0];me.tlv=0;me.texp=0;me.sbuf={};me.eqO={};me.pets=[];me.pet='';me.vil={b:0};me.eqKill={};me.retire=[]}
+function resetMe(){const c=JSON.parse(JSON.stringify(ME0));for(const k in c)me[k]=c[k];me.awakeT=0;me.t4cd=[0,0];me.tlv=0;me.texp=0;me.sbuf={};me.eqO={};me.pets=[];me.pet='';me.vil={b:0};me.eqKill={};me.retire=[];me.chaosBest=0}
 const IL_PER=.03,ilMul=il=>1+IL_PER*(il||0);   // 아이템 레벨: 1마다 기본 공격·방어·체력·마나 +3%
 const eqItem=k=>{const it=me.eq[k]?ITEMS[me.eq[k]]:null;return it&&it.cls&&it.cls!==me.cls?null:it};
 // 강화 보너스: 무기 공격력 +10%/단계(+1), +10부터 치명타 / 방어구 방어 +10%/단계·체력 +4 / 장신구 체력 +6
@@ -3504,9 +3504,10 @@ function renderHub(){const ul=$('hubl');ul.textContent='';const w=wbNow();
     ['레이드','윤회 보스 레이드 (환생 전용)','#4affd0',(me.rb||0)>0,(me.rb||0)>0?`보스 ${RAID.filter((_,i)=>(me.rb||0)>=raidRb(i+1)).length}/${RAID_N} 열림 · 경고를 피하며 싸우는 보스 · 첫 처치 특성 +2`:'한 번 이상 환생하면 열려요',()=>togglePanel('rraid')],
     ['기념','환생 기념 보상','#ffd35a',(me.rb||0)>0,(()=>{const nx=RB_MS.find(x=>x[0]>(me.rb||0));return nx?`다음: 환생 ${nx[0]}회 · ${nx[1]}`:'모든 기념 보상을 받았어요'})(),()=>togglePanel('rraid')],
     ['태초','태초의 영역 (환생 75회+)','#b48aff',(me.rb||0)>=REALM_RB,(me.rb||0)>=REALM_RB?`환생 ${me.rb}회 · ${Math.min(REALM_MAX,1+Math.floor(((me.rb||0)-REALM_RB)/REALM_STEP))}단계까지 · 태초 Ⅱ·무한 장비`:`환생 ${REALM_RB}회부터 (지금 ${me.rb||0}회)`,()=>togglePanel('realm')],
+    ['혼돈','혼돈의 균열 (환생 75회+)','#ff5a3a',(me.rb||0)>=REALM_RB,(me.rb||0)>=REALM_RB?`태초의 영역보다 센 던전 · 최고 ${me.chaosBest||0}/${CX_MAX}단계 · 세트 장비 4종`:`환생 ${REALM_RB}회부터 (지금 ${me.rb||0}회)`,()=>{closePanels();chaosShow()}],
     ['대련','대련장 (PK 결투장)','#ff6a8a',me.lvl>=LV_MAX||(me.rb||0)>0,me.lvl>=LV_MAX||(me.rb||0)>0?`아주 강한 PK AI만 · 최고 ${me.duelBest||0}단계 / ${DUEL_MAX}`:`Lv.${LV_MAX}부터`,()=>togglePanel('duel')],
     ['보스','월드 보스','#ffd35a',endOK()&&w.active,!endOK()?`Lv.${LV_MAX}부터 · 매시 정각 10분`:w.active?`출현 중! ${Math.ceil(w.left/6e4)}분 남음 · 다 같이 잡기`:`다음 출현까지 ${Math.ceil(w.next/6e4)}분 (매시 정각 10분)`,()=>{closePanels();enterWB()}]];
-  const GRP=[['레벨 올리기',['일반','헬','심연','수련']],['장비 모으기',['보물고','무한','태초']],['기록 도전',['콜로세움','탑','군단','대련']],['함께 · 환생',['보스','레이드','기념']]];
+  const GRP=[['레벨 올리기',['일반','헬','심연','수련']],['장비 모으기',['보물고','무한','태초','혼돈']],['기록 도전',['콜로세움','탑','군단','대련']],['함께 · 환생',['보스','레이드','기념']]];
   {const g=nextGoal();const li=document.createElement('li');li.style.cssText='display:block;border:1px solid #ffd35a;color:#ffd35a;font-size:14px;padding:8px 10px';li.textContent='▶ 지금 추천: '+g[0];ul.appendChild(li);const R=dRule(),l2=document.createElement('li');l2.style.cssText='display:block;border:1px solid #c08aff;color:#e0c8ff;font-size:14px;padding:6px 10px';l2.textContent=`📅 오늘의 던전 규칙 · ${R[1]}: ${R[2]} (일반·헬·심연 층)`;ul.appendChild(l2)}
   let lockShown=0;
   for(const [gn,tags] of GRP){const rs=tags.map(t=>rows.find(r=>r[0]===t)).filter(Boolean);const vis=rs.filter(r=>r[3]);const lk=rs.find(r=>!r[3]);if(lk&&lockShown<2&&vis.length<4){vis.push(lk);lockShown++}if(!vis.length)continue;
@@ -5894,7 +5895,7 @@ function renderAccShop(g){const S=accSt(),sl=accSlots();
 
 /* 떠 있는 창 맨 위에 항상 보이는 ✕ 닫기 (G007: 모바일에서 아래 닫기 버튼이 스크롤 밖으로 가는 문제) */
 {const st=document.createElement('style');st.textContent=`.topx{position:sticky;top:-12px;z-index:3;display:flex;justify-content:flex-end;height:0;margin:0}.topx button{width:40px;height:40px;margin-top:-4px;margin-right:-6px;border-radius:10px;border:2px solid #0b0e1c;background:#3a3460;color:#fff;font-size:20px;line-height:1;cursor:pointer;box-shadow:0 2px 6px #0008}.topx button:active{transform:scale(.94)}`;document.head.appendChild(st);
- const IDS=['skillBook','partyBox','insBox','trophyBox','coloRes','deathBox','npcBox','vilBox'];
+ const IDS=['skillBook','partyBox','insBox','trophyBox','coloRes','deathBox','npcBox','vilBox','chaosBox'];
  const fix=()=>{for(const id of IDS){const el=document.getElementById(id);if(!el||el.querySelector(':scope > .topx'))continue;const w=document.createElement('div');w.className='topx';const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','닫기');b.textContent='✕';b.addEventListener('click',()=>{if(id==='npcBox'&&typeof closeNpc==='function')closeNpc();else el.remove()});w.appendChild(b);el.insertBefore(w,el.firstChild)}};
  new MutationObserver(fix).observe(document.body,{childList:true,subtree:true})}
 function makeDuel(k){k=Math.max(1,Math.min(DUEL_MAX,k));const T=ABYSS_FROM+9,z=makeArena(T);
@@ -6741,7 +6742,7 @@ function dropLoot(m,D){ // 극악 드롭: 금화는 그대로, 나머지는 매�
   if(D.god){if(r()<.95)list.push([gearT()+nx,1]);if(r()<.4)list.push([gearT()+nx,1]);if(r()<.1)list.push(['god'+T,1]);list[0][1]*=2}
   else if(D.boss){if(r()<.9)list.push([gearT()+T,1]);if(nx>T&&r()<.2)list.push([gearT()+nx,1])}
   else if(P(0,.12,.012))list.push([gearT()+T,1]);
-  if(T>=TRANS_FROM&&r()<(D.god?.25:D.boss?.09:E?.009:.0015))list.push(['x'+gearT()+T,1]);if(T>=TRANS_FROM&&r()<(D.god?.002:D.boss?.0006:E?.00006:.00001)*SET_DROP)list.push(['L'+gearT()+T,1]);if(Z&&Z.rift)riftDrops(D,list,r);if(Z&&Z.realm)realmDrops(D,list,r);   /* 레전드: 초월의 1/100 (극악) */if((T>=89&&D.god&&r()<(T>=HELL_FROM?.5:.1))||(T>=HELL_FROM&&D.boss&&!D.god&&r()<.2))list.push(['mark3',1]);if(T>=HELL_FROM&&(D.god?r()<.3:D.boss&&r()<.08))list.push(['core4',1]);   // 초월: 일반 0.15% · 정예 0.9% · 보스 9% · 신 25%
+  if(T>=TRANS_FROM&&r()<(D.god?.25:D.boss?.09:E?.009:.0015))list.push(['x'+gearT()+T,1]);if(T>=TRANS_FROM&&r()<(D.god?.002:D.boss?.0006:E?.00006:.00001)*SET_DROP)list.push(['L'+gearT()+T,1]);if(Z&&Z.rift)riftDrops(D,list,r);if(Z&&Z.realm)realmDrops(D,list,r);if(Z&&Z.chaos)chaosDrops(D,list,r,E);   /* 레전드: 초월의 1/100 (극악) */if((T>=89&&D.god&&r()<(T>=HELL_FROM?.5:.1))||(T>=HELL_FROM&&D.boss&&!D.god&&r()<.2))list.push(['mark3',1]);if(T>=HELL_FROM&&(D.god?r()<.3:D.boss&&r()<.08))list.push(['core4',1]);   // 초월: 일반 0.15% · 정예 0.9% · 보스 9% · 신 25%
   if(E&&nx>T&&r()<.02)list.push([gearT()+nx,1]);
   const acc=ACC.filter(a=>ITEMS[a].minT<=T);if(acc.length&&P(.2,.02,.002))list.push([pick(acc),1]);
   /* 장신구 드롭: 일반 5% · 정예 25% · 보스 100% (귀걸이·팔찌·브로치, 45층 이상이면 3%로 [초월]) */
@@ -7316,7 +7317,7 @@ function buyPet(P){if(me.pets.includes(P.id))return;if(countItem('dust')<P.price
 const PANELS=['bag','shop','dmenu','dex','opt','cash','adv','hell','notice','tower','train','hub','craft','trait','rift','daily','stash','duel','realm','ud','rraid','stree','bsr'];
 const RENDER={bsr:()=>renderBsr(),stree:()=>renderSTree(),rraid:()=>renderRaid(),stash:()=>renderStash(),daily:()=>renderDaily(),trait:()=>renderTrait(),rift:()=>renderRift(),duel:()=>renderDuel(),realm:()=>renderRealm(),ud:()=>renderUD(),craft:()=>renderCraft(),hub:()=>renderHub(),train:()=>renderTrain(),tower:()=>renderTower(),notice:()=>renderNotice(),hell:()=>renderHell(),adv:()=>renderAdv(),cash:()=>renderCash(),opt:()=>renderOpt(),bag:()=>renderBag(),shop:()=>renderShop(),dmenu:()=>renderDungeons(),dex:()=>renderDex()};
 function togglePanel(id){const el=$(id),open=el.hidden;closePanels();if(open){el.hidden=false;RENDER[id]()}}
-function closePanels(){PANELS.forEach(id=>$(id).hidden=true);sel=null;$('skillBook')?.remove();$('partyBox')?.remove();$('deathBox')?.remove();$('toast')?.classList.remove('mini');$('trophyBox')?.remove();$('insBox')?.remove();$('npcBox')?.remove()}
+function closePanels(){PANELS.forEach(id=>$(id).hidden=true);sel=null;$('skillBook')?.remove();$('partyBox')?.remove();$('deathBox')?.remove();$('toast')?.classList.remove('mini');$('trophyBox')?.remove();$('chaosBox')?.remove();$('insBox')?.remove();$('npcBox')?.remove()}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{closePanels();b.blur()}));
 $('bagBtn').addEventListener('click',e=>{togglePanel('bag');e.currentTarget.blur()});
 $('dexBtn').addEventListener('click',e=>{togglePanel('dex');e.currentTarget.blur()});
@@ -7377,7 +7378,7 @@ function renderBag(){
     add('치명타',Math.round(critOf()*100)+'%');add('스킬 배율','x'+(Math.round(skillMul()*100)/100));add('흡혈',Math.round(eqSum('ls')*1000)/10+'%');add('장착',EQ_KINDS.filter(([k])=>me.eq[k]).length+'/'+EQ_KINDS.length)}
   const er=$('eqrow');er.textContent='';
   {const n=legN();if(n){const nx=LEG_SET.find(([k])=>n<k),d=document.createElement('details'),sm=document.createElement('summary');sm.textContent=`레전드 세트 ${n}/13`+(nx?` · 다음 ${nx[0]}부위: ${nx[2]}`:' · 모두 달성');d.appendChild(sm);
-    const ul=document.createElement('div');ul.textContent=LEG_SET.map(([k,,t])=>(n>=k?'✓ ':'· ')+k+'부위 '+t).join('\n');ul.style.whiteSpace='pre-line';d.appendChild(ul);er.appendChild(d)}}
+    const ul=document.createElement('div');ul.textContent=LEG_SET.map(([k,,t])=>(n>=k?'✓ ':'· ')+k+'부위 '+t).join('\n');ul.style.whiteSpace='pre-line';d.appendChild(ul);er.appendChild(d)}}try{csetRow(er)}catch(e){}
   {const tb=$('btabs');tb.textContent='';for(const [k,nm] of BAG_TABS){const b=document.createElement('button');b.type='button';b.className='btab';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(bagTab===k));
       const n=k==='all'?me.bag.length:me.bag.filter(s=>bagCat(s.id)===k).length;b.textContent=`${nm} ${n}`;b.addEventListener('click',()=>{bagTab=k;renderBag()});tb.appendChild(b)}
     const c=document.createElement('span');c.className='bcnt';c.textContent=`${me.bag.length}/${bagMax()}칸`;tb.appendChild(c)}
@@ -7718,7 +7719,7 @@ $('sform').addEventListener('submit',e=>{e.preventDefault();
 /* ---------- 실행 ---------- */
 function applySave(sv){
   const fresh=!sv.nick&&!sv.lvl;
-  me.pkOn=sv.pkOn!==false;me.trophy={};if(sv.trophy&&typeof sv.trophy==='object')for(const k in sv.trophy)if(ITEMS[k]&&isFinite(+sv.trophy[k]))me.trophy[k]=+sv.trophy[k];me.rbStart=Math.max(0,+sv.rbStart||0);{const V=sv.vil;me.vil={b:Math.max(0,Math.min(1e6,Math.floor(+(V&&V.b)||0)))};if(V&&V.day&&typeof V.day.d==='string')me.vil.day={d:V.day.d.slice(0,20),n:Math.max(0,Math.min(VIL_DAY,Math.floor(+V.day.n||0)))};if(V&&typeof V.gift==='string')me.vil.gift=V.gift.slice(0,20);me.eqKill={};const K=sv.eqKill;if(K&&typeof K==='object')for(const [k] of EQ_KINDS){const r=K[k];if(r&&ITEMS[r.id])me.eqKill[k]={id:r.id,n:Math.max(0,Math.min(1e12,Math.floor(+r.n||0)))}}me.retire=Array.isArray(sv.retire)?sv.retire.filter(o=>o&&ITEMS[o.id]).slice(0,60).map(o=>({id:o.id,k:String(o.k||'').slice(0,12),n:Math.max(0,Math.floor(+o.n||0)),d:+o.d||0})):[]}me.rbBest=Math.max(0,+sv.rbBest||0);me.coDoor=Math.max(0,Math.floor(+sv.coDoor||0));{const A=sv.acc;me.acc={own:{},eq:[]};if(A&&A.own&&typeof A.own==='object')for(const k in A.own)if(ACC_BY[k])me.acc.own[k]=Math.max(0,Math.min(5,Math.floor(+A.own[k]||0)));if(A&&Array.isArray(A.eq))me.acc.eq=A.eq.filter(k=>me.acc.own[k]).slice(0,3)}{const P=sv.party;me.party={act:Array.isArray(P&&P.act)?P.act.filter(x=>typeof x==='string').slice(0,3):[],bond:{}};if(P&&P.bond&&typeof P.bond==='object')for(const k of ['rock','dew','wind'])me.party.bond[k]=Math.max(0,Math.min(1e7,+P.bond[k]||0));me.party.lv={};me.party.ex={};for(const k of ['rock','dew','wind']){if(P&&P.lv)me.party.lv[k]=Math.max(0,Math.min(30,Math.floor(+P.lv[k]||0)));const e=P&&P.ex&&P.ex[k];if(e&&[1,4,8].includes(+e.h)&&+e.end>0)me.party.ex[k]={h:+e.h,end:Math.min(+e.end,Date.now()+8*36e5+6e4)}}}me.autoDay=sv.autoDay&&typeof sv.autoDay.d==='string'?{d:sv.autoDay.d.slice(0,20),s:Math.max(0,Math.min(1e5,+sv.autoDay.s||0))}:null;me.fs=Math.max(0,Math.min(9,Math.round(+sv.fs||0)));if(!sv.fs&&((+sv.lvl||1)>=30||(+sv.rb||0)>0))me.fs=9;me.magnet=sv.magnet!==false;me.lowDeco=!!sv.lowDeco;me.x10=Math.max(0,Math.min(Date.now()+864e5*400,Number(sv.x10)||0));me.evX10=!!sv.evX10;me.tlv=Math.round(num(sv.tlv,0,TLV_MAX)??0);me.texp=Math.max(0,Math.round(num(sv.texp,0,1e13)??0));
+  me.pkOn=sv.pkOn!==false;me.trophy={};if(sv.trophy&&typeof sv.trophy==='object')for(const k in sv.trophy)if(ITEMS[k]&&isFinite(+sv.trophy[k]))me.trophy[k]=+sv.trophy[k];me.rbStart=Math.max(0,+sv.rbStart||0);me.chaosBest=Math.max(0,Math.min(20,Math.floor(+sv.chaosBest||0)));{const V=sv.vil;me.vil={b:Math.max(0,Math.min(1e6,Math.floor(+(V&&V.b)||0)))};if(V&&V.day&&typeof V.day.d==='string')me.vil.day={d:V.day.d.slice(0,20),n:Math.max(0,Math.min(VIL_DAY,Math.floor(+V.day.n||0)))};if(V&&typeof V.gift==='string')me.vil.gift=V.gift.slice(0,20);me.eqKill={};const K=sv.eqKill;if(K&&typeof K==='object')for(const [k] of EQ_KINDS){const r=K[k];if(r&&ITEMS[r.id])me.eqKill[k]={id:r.id,n:Math.max(0,Math.min(1e12,Math.floor(+r.n||0)))}}me.retire=Array.isArray(sv.retire)?sv.retire.filter(o=>o&&ITEMS[o.id]).slice(0,60).map(o=>({id:o.id,k:String(o.k||'').slice(0,12),n:Math.max(0,Math.floor(+o.n||0)),d:+o.d||0})):[]}me.rbBest=Math.max(0,+sv.rbBest||0);me.coDoor=Math.max(0,Math.floor(+sv.coDoor||0));{const A=sv.acc;me.acc={own:{},eq:[]};if(A&&A.own&&typeof A.own==='object')for(const k in A.own)if(ACC_BY[k])me.acc.own[k]=Math.max(0,Math.min(5,Math.floor(+A.own[k]||0)));if(A&&Array.isArray(A.eq))me.acc.eq=A.eq.filter(k=>me.acc.own[k]).slice(0,3)}{const P=sv.party;me.party={act:Array.isArray(P&&P.act)?P.act.filter(x=>typeof x==='string').slice(0,3):[],bond:{}};if(P&&P.bond&&typeof P.bond==='object')for(const k of ['rock','dew','wind'])me.party.bond[k]=Math.max(0,Math.min(1e7,+P.bond[k]||0));me.party.lv={};me.party.ex={};for(const k of ['rock','dew','wind']){if(P&&P.lv)me.party.lv[k]=Math.max(0,Math.min(30,Math.floor(+P.lv[k]||0)));const e=P&&P.ex&&P.ex[k];if(e&&[1,4,8].includes(+e.h)&&+e.end>0)me.party.ex[k]={h:+e.h,end:Math.min(+e.end,Date.now()+8*36e5+6e4)}}}me.autoDay=sv.autoDay&&typeof sv.autoDay.d==='string'?{d:sv.autoDay.d.slice(0,20),s:Math.max(0,Math.min(1e5,+sv.autoDay.s||0))}:null;me.fs=Math.max(0,Math.min(9,Math.round(+sv.fs||0)));if(!sv.fs&&((+sv.lvl||1)>=30||(+sv.rb||0)>0))me.fs=9;me.magnet=sv.magnet!==false;me.lowDeco=!!sv.lowDeco;me.x10=Math.max(0,Math.min(Date.now()+864e5*400,Number(sv.x10)||0));me.evX10=!!sv.evX10;me.tlv=Math.round(num(sv.tlv,0,TLV_MAX)??0);me.texp=Math.max(0,Math.round(num(sv.texp,0,1e13)??0));
   const fix=id=>LEGACY[id]||id;
   me.nick=cleanStr(sv.nick,12)||'';
   me.color=sv.v===2?clampIdx(sv.color):0;me.hair=sv.v===2?clampHair(sv.hair):0;
@@ -7797,6 +7798,64 @@ function boot(data){loadStash();
   }
   requestAnimationFrame(frame);
 }
+/* ================= 혼돈의 균열 (태초의 영역보다 센 던전) + 세트 장비 4종 ================= */
+const CX_MAX=20;
+const cxHp=k=>2*Math.pow(1.3,k-1),cxDmg=k=>1.3*Math.pow(1.1,k-1);   /* 태초의 영역 1단계 기준 배율 */
+const cxOpen=k=>gm.on||((me.rb||0)>=REALM_RB&&k<=Math.min(CX_MAX,(me.chaosBest||0)+1));
+/* 세트: [키, 이름, 색, [[부위 수, 효과, 설명]...]] · 투구·갑옷·장갑·하의·망토 5부위 */
+const CSETS=[
+  ['fire','홍염','#ff6a3a',[[2,{atkp:20},'공격력 +20%'],[3,{crit:10},'치명타 +10%'],[5,{atkp:60,sk:.5},'공격력 +60%, 스킬 피해 +50%']]],
+  ['wall','철벽','#7ab0ff',[[2,{defp:30},'방어 +30%'],[3,{hpp:30},'최대 체력 +30%'],[5,{hpp:80,defp:50},'최대 체력 +80%, 방어 +50%']]],
+  ['bolt','뇌명','#ffe066',[[2,{sk:.3},'스킬 피해 +30%'],[3,{spd:.1},'이동 속도 +10%'],[5,{sk:1,crit:10},'스킬 피해 +100%, 치명타 +10%']]],
+  ['reap','처형자','#c06aff',[[2,{boss:.2},'보스 피해 +20%'],[3,{atkp:30},'공격력 +30%'],[5,{boss:.8,atkp:20},'보스 피해 +80%, 공격력 +20%']]]];
+const CS_BY=Object.fromEntries(CSETS.map(s=>[s[0],s]));
+const CS_PCS=[['h','helm','투구'],['a','armor','갑옷'],['k','glove','장갑'],['pt','pants','하의'],['cp','cape','망토']];
+RAR[22]=['세트','#3affc0'];OPTN[22]=[5,5];
+for(const [key,nm,col,fx] of CSETS)for(const [pre,,kn] of CS_PCS){const b=ITEMS['Y3'+pre];if(!b)continue;
+  const o={...b,name:`${nm}의 ${kn}`,rar:22,col,glow:true,cset:key};delete o.id;delete o.desc;delete o.yg;delete o.gRen;delete o.price;
+  o.desc=descOf(o)+` · [${nm} 세트] `+fx.map(([n,,t])=>`${n}부위 ${t}`).join(' / ');
+  const id='Z'+key+pre;GEAR(id,o);ITEMS[id].id=id}
+const csetN=key=>EQ_KINDS.reduce((n,[k])=>{const it=eqItem(k);return n+(it&&it.cset===key?1:0)},0);
+function csetSum(f){let t=0;for(const [key,,,fx] of CSETS){const n=csetN(key);if(!n)continue;for(const [k,e] of fx)if(n>=k&&e[f])t+=e[f]}return t}
+{const es0=extraSum;extraSum=function(f){return es0(f)+csetSum(f)}}
+{const g0=gIdx;gIdx=function(id){const it=ITEMS[id];if(it&&it.cset)return 10;return g0(id)}}
+{const l0=gLabel;gLabel=function(id){const it=ITEMS[id];if(it&&it.cset)return CS_BY[it.cset][1]+' 세트';return l0(id)}}
+{const s0=gSrc;gSrc=function(id){const it=ITEMS[id];if(it&&it.cset)return '혼돈의 균열 (보스·신화 보스·첫 클리어 확정)';return s0(id)}}
+const csRand=key=>{const k=key||pick(CSETS)[0];return 'Z'+k+pick(CS_PCS)[0]};
+function csGive(id,why){if(!ITEMS[id])return '';addItem(id,1,0,rollOpts(id));invChanged();const it=ITEMS[id];
+  toast(`◆ 세트 장비! ${it.name}`,4000);sys(`◆ ${why} — ${it.name} (${CS_BY[it.cset][1]} 세트)`);try{news({k:'leg',i:id})}catch(e){}return it.name}
+/* 던전 만들기: 태초의 영역 맵에 붉은 색 · 몬스터는 영역 1단계의 체력 x2 · 공격 x1.3부터 단계마다 체력 +30%, 공격 +10% */
+function makeChaos(k){k=Math.max(1,Math.min(CX_MAX,k));const T=TIERS.length-1,z=makeDungeon(T);
+  z.th={...TIERS[T],name:'혼돈의 균열',floor:['#3a1018','#2e0c14','#7a2030'],wall:['#1a0608','#12040a','#a03040'],moss:'#ff5a3a',amb:'#200408',dark:.9};z.amb=z.th.amb;z.dark=.9;
+  for(const L of z.lights||[])if(L.col)L.col=['#ff5a3a','#ff9a3a','#c06aff'][Math.floor(Math.random()*3)];
+  const g=growthAdj(600)*.65;z.id='cx'+k;z.chaos=k;z.lvAdd=1000+k*50;z.hpMul=realmHp(1)*g*cxHp(k);z.dmgMul=realmDmg(1)*g*cxDmg(k);z.expMul=6;
+  z.title=`혼돈의 균열 ${k}단계`;z.sub=`몬스터 ${mLv(999+1000+k*50)}급 · 태초의 영역 1단계보다 체력 x${cxHp(k).toFixed(1)} · 공격 x${cxDmg(k).toFixed(1)} · 세트 장비`;return z}
+{const gz0=getZone;getZone=function(id){if(typeof id==='string'&&id.startsWith('cx')&&!zones[id]){const z=makeChaos(+id.slice(2));vulAdj(z);renderWorld(z);zones[id]=z;populate(z)}return gz0(id)}}
+function chaosDrops(D,list,r,E){const k=(Z&&Z.chaos)||1;
+  if(r()<(D.god?.4:D.boss?.15+.01*k:E?.01:.0005))list.push([csRand(),1]);
+  if(r()<(D.god?1:D.boss?.6:.003))list.push(['lb_stone',D.god?4:1])}
+{const k1=killMon;killMon=function(m){const was=m.dead||m._dying;k1(m);try{if(was||!Z||!Z.chaos)return;const D=MONLIST[m.type];if(!D||!D.boss||D.god||D.pk||m.isPK)return;
+  const k=Z.chaos;if(k>(me.chaosBest||0)){me.chaosBest=k;toast(`혼돈의 균열 ${k}단계 돌파!`,3500);csGive(csRand(),`혼돈의 균열 ${k}단계 첫 돌파 보상`);
+    sys(k<CX_MAX?`혼돈의 균열 ${k+1}단계가 열렸어요. (분수대 → 장비 모으기 → 혼돈)`:'혼돈의 균열을 모두 돌파했어요!');persist()}}catch(e){}}}
+/* 입장 창 */
+function chaosShow(){let el=$('chaosBox');if(el){el.remove();return}el=document.createElement('div');el.id='chaosBox';
+  el.style.cssText='box-sizing:border-box;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;width:min(560px,94vw);max-height:82vh;overflow:auto;background:#1e0a12f2;border:2px solid #ff5a3a;border-radius:10px;padding:14px 18px;color:#fff;font-size:14px;box-shadow:0 8px 40px #000a';
+  const h=document.createElement('div');h.style.cssText='font-size:19px;color:#ff7a5a;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center';h.textContent='🔥 혼돈의 균열';
+  const x=document.createElement('button');x.type='button';x.className='btn sm alt';x.textContent='닫기';x.addEventListener('click',()=>el.remove());h.appendChild(x);el.appendChild(h);
+  const p=document.createElement('div');p.style.cssText='color:#e8c8c8;margin-bottom:8px;line-height:1.5';
+  p.textContent=(me.rb||0)>=REALM_RB||gm.on?`태초의 영역보다 센 던전이에요. 끝방 보스를 잡으면 다음 단계가 열리고, 처음 깰 때마다 세트 장비 1개를 꼭 줘요. 보스 ${15}%+단계%, 신화 보스 40%로 세트 장비가 나와요. 최고 ${me.chaosBest||0}단계 / ${CX_MAX}`:`환생 ${REALM_RB}회부터 들어갈 수 있어요 (지금 ${me.rb||0}회).`;el.appendChild(p);
+  const top=Math.min(CX_MAX,(me.chaosBest||0)+1);
+  for(let k=Math.max(1,top-9);k<=Math.min(CX_MAX,top+1);k++){const ok=cxOpen(k),r=document.createElement('div');r.style.cssText=`display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #ffffff14;padding:6px 0;${ok?'':'opacity:.5'}`;
+    const a=document.createElement('div');const t=document.createElement('div');t.textContent=`${k}단계`+(k<=(me.chaosBest||0)?' ✅':'');const s=document.createElement('small');s.style.color='#c8a8a8';s.textContent=`몬스터 ${mLv(1999+k*50)}급 · 체력 x${cxHp(k).toFixed(1)} · 공격 x${cxDmg(k).toFixed(1)} (영역 1단계 기준)`;a.append(t,s);
+    const b=document.createElement('button');b.type='button';b.className='btn sm';b.style.background='#ff5a3a';b.textContent='입장';b.disabled=!ok;
+    b.addEventListener('click',()=>{for(const id in zones)if(id.startsWith('cx'))delete zones[id];el.remove();closePanels();enterZone('cx'+k);sys(`혼돈의 균열 ${k}단계! 끝방 보스를 잡으면 돌파예요. 돌아갈 땐 시작 방 포털(E) 또는 귀환(G).`)});r.append(a,b);el.appendChild(r)}
+  const sh=document.createElement('div');sh.style.cssText='font-size:16px;color:#3affc0;margin:12px 0 4px';sh.textContent='◆ 세트 장비 (투구·갑옷·장갑·하의·망토)';el.appendChild(sh);
+  for(const [key,nm,col,fx] of CSETS){const r=document.createElement('div');r.style.cssText='border-top:1px solid #ffffff14;padding:4px 0;line-height:1.5';const b=document.createElement('b');b.style.color=col;b.textContent=`${nm} 세트 (착용 ${csetN(key)}/5)`;
+    const s=document.createElement('div');s.style.cssText='color:#c8c3e0;font-size:12px';s.textContent=fx.map(([n,,t])=>`${n}부위: ${t}`).join(' · ');r.append(b,s);el.appendChild(r)}
+  document.body.appendChild(el)}
+/* 장비창: 입고 있는 세트 표시 */
+function csetRow(er){for(const [key,nm,col,fx] of CSETS){const n=csetN(key);if(!n)continue;const nx=fx.find(([k])=>n<k),d=document.createElement('details'),sm=document.createElement('summary');sm.style.color=col;
+  sm.textContent=`${nm} 세트 ${n}/5`+(nx?` · 다음 ${nx[0]}부위: ${nx[2]}`:' · 모두 달성');d.appendChild(sm);const ul=document.createElement('div');ul.style.whiteSpace='pre-line';ul.textContent=fx.map(([k,,t])=>(n>=k?'✓ ':'· ')+k+'부위 '+t).join('\n');d.appendChild(ul);er.appendChild(d)}}
 try{if(typeof window.claude?.hot?.snapshot==='function')window.claude.hot.snapshot(()=>({save:saveObj(),started,zone:zoneId}))}catch{}
 setMobile(mobileUI,false);
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
