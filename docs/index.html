@@ -6837,13 +6837,13 @@ function hurtPlayer(d,fromX,fromY){
 const TLV_MAX=2001,needT=t=>t<=999?Math.round(needExp(LV_MAX-1+t)*1.5):Math.round(needExp(LV_MAX-1+999)*1.5*(1+(t-999)/1000));   // 레벨 통합: Lv.1~3000 (999 이후는 내부적으로 tlv)
 const LVT=()=>me.lvl+(me.tlv||0);   // 하나로 합친 레벨
 /* 레벨 속도 개선: 환생 1번마다 다시 올리는 데 필요한 경험치 +10% · 몬스터 한 마리로는 레벨 필요 경험치의 1/3, 초월 레벨 필요 경험치의 1/2까지만 */
-const RB_NEED=.03,rbNeed=()=>1+RB_NEED*(me.rb||0),needLv=l=>Math.round(needExp(l)*rbNeed()),needTl=t=>Math.round(needT(t)*rbNeed()),RB_EXP_MAX=200;   // 초월 레벨: 999 다음부터 이어지는 경험치 × 1.5 (아주 어렵게)
+const RB_NEED=.03,rbNeed=()=>(1+RB_NEED*(me.rb||0))*tsNeedX(),needLv=l=>Math.round(needExp(l)*rbNeed()),needTl=t=>Math.round(needT(t)*rbNeed()),RB_EXP_MAX=200;   // 초월 레벨: 999 다음부터 이어지는 경험치 × 1.5 (아주 어렵게)
 function gainTExp(n){me.texp=(me.texp||0)+n;while((me.tlv||0)<TLV_MAX&&me.texp>=needTl((me.tlv||0)+1)){me.texp-=needTl((me.tlv||0)+1);me.tlv=(me.tlv||0)+1;me.tlvMax=Math.max(me.tlvMax||0,me.tlv);if(me.tlv%10===0)towerPost();recalc();me.hp=me.maxHp;me.mp=me.maxMp;
     toast(`레벨 업! Lv.${LVT()}`,2600);sys(`✦ Lv.${LVT()} 달성! 공격력·최대 체력·방어 +0.33%씩 (999 이후 총 +${Math.round(me.tlv/TLV_DIV*100)}%)`);checkLvMs();news({k:'tlv',d:me.tlv});
     burst(me.x,me.y-12,70,['#ff4a6a','#ffd35a','#ffffff','#b03aff'],170,1,2,-40);for(let k=0;k<3;k++)fxs.push({k:'ring',x:me.x,y:me.y,t:-k*.1,dur:.7,col:k%2?'#ffffff':'#ff4a6a',r:50+k*30})}hudKey='';persist()}
 function x10On(){return (me.x10||0)>Date.now()}
 function x10Left(){const tm=Math.ceil(Math.max(0,(me.x10||0)-Date.now())/6e4),h=Math.floor(tm/60),m=tm%60;return h?`${h}시간 ${m}분`:`${m}분`}
-function gainExp(n){if(me.buffs.exp>0)n*=2;if(x10On())n*=(me.lvl<ADV_LV&&!(me.rb>0))?3:10;if(Z&&Z.expMul)n*=Z.expMul;n*=boostMul('xb');if(me.rb)n*=1+Math.min(RB_EXP_MAX,me.rb*RB_BONUS.exp)/100;n=Math.round(n*(1+eqSum('exp')/100)*petExpMul());n=Math.min(n,me.lvl>=LV_MAX?Math.round(needTl((me.tlv||0)+1)*.5):Math.round(needLv(me.lvl)/3));floatText(me.x,me.y-32,'+'+n+' EXP','#ffcc4d');
+function gainExp(n){if(me.buffs.exp>0)n*=2;if(x10On())n*=(me.lvl<ADV_LV&&!(me.rb>0))?3:10;if(Z&&Z.expMul)n*=Z.expMul;n*=boostMul('xb');if(me.rb)n*=1+Math.min(RB_EXP_MAX,me.rb*RB_BONUS.exp)/100;n=Math.round(n*(1+eqSum('exp')/100)*petExpMul());n=Math.min(n,me.lvl>=LV_MAX?Math.round(needTl((me.tlv||0)+1)*.5/tsNeedX()):Math.round(needLv(me.lvl)/3/tsNeedX()));floatText(me.x,me.y-32,'+'+n+' EXP','#ffcc4d');
   if(me.lvl>=LV_MAX){me.exp=0;gainTExp(n);return}me.exp+=n;while(me.lvl<LV_MAX&&me.exp>=needLv(me.lvl)){me.exp-=needLv(me.lvl);const hp0=me.maxHp,mp0=me.maxMp,atk0=atkOf();me.lvl++;if(me.lvl===ADV3_LV&&adv2Of()&&!adv3Of())setTimeout(()=>{toast('Lv.900 달성! 3차 전직 가능 (초월의 증표 3개 필요)',3500);sys('Lv.900! 90층 이상 신화 보스가 떨어뜨리는 초월의 증표 3개를 모아 전직 창(J)에서 3차 전직하세요.')},800);if(me.lvl===LV_MAX)setTimeout(()=>{sys('3차 전직했다면 이제 4차 전직(J)도 할 수 있어요.')},900);if(me.lvl===ADV2_LV&&advOf()&&!adv2Of())setTimeout(()=>{toast('Lv.650 달성! 2차 전직할 수 있어요 (J)',3500);sys('Lv.650! 전직 창(J)에서 2차 전직을 할 수 있어요.')},700);if(me.lvl===ADV_LV&&!advOf())setTimeout(()=>{toast('Lv.300 달성! 전직할 수 있어요 (J)',3500);sys('Lv.300! 상태창의 [전직] 버튼이나 J 키로 전직하세요.')},600);if(me.lvl>=LV_MAX){const left=me.exp;me.exp=0;setTimeout(()=>{toast('Lv.999! 이제 Lv.3000까지 이어져요',3500);sys('Lv.999 달성! 여기서부터는 분수대 → 초월의 수련장에서 Lv.3000까지 올려요. 레벨마다 공격력·최대 체력·방어 +0.33%, 250레벨마다(1250·1500…3000) 보상이 있어요.')},1000);if(left>0)setTimeout(()=>gainTExp(left),1100)}recalc();me.hp=me.maxHp;me.mp=me.maxMp;toast('레벨 업!  Lv.'+me.lvl);sfx('lvup');
     sys(`레벨 ${me.lvl}! 최대 체력 +${me.maxHp-hp0} · 최대 마나 +${me.maxMp-mp0}${atkOf()>atk0?` · 공격력 +${atkOf()-atk0}`:''} (체력·마나 모두 회복)`);
     floatText(me.x,me.y-44,`HP +${me.maxHp-hp0}`,'#ff8a9a',true);floatText(me.x,me.y-56,`MP +${me.maxMp-mp0}`,'#8fc0ff',true);
@@ -7860,18 +7860,19 @@ function csetRow(er){for(const [key,nm,col,fx] of CSETS){const n=csetN(key);if(!
   sm.textContent=`${nm} 세트 ${n}/5`+(nx?` · 다음 ${nx[0]}부위: ${nx[2]}`:' · 모두 달성');d.appendChild(sm);const ul=document.createElement('div');ul.style.whiteSpace='pre-line';ul.textContent=fx.map(([k,,t])=>(n>=k?'✓ ':'· ')+k+'부위 '+t).join('\n');d.appendChild(ul);er.appendChild(d)}}
 /* ================= 초월자 (환생 99회부터) + 초월의 신전 ================= */
 const TS_RB=99,TS_STEP=25,TS_X=1.5,TT_PER=10;   /* 1성: 환생 99회 · 그 뒤 환생 25회마다 다음 성 · 성마다 공격·체력 ×1.5 · 신전은 성마다 10단계씩 열림 */
-const tsNeed=n=>TS_RB+(n-1)*TS_STEP;             /* n성이 되려면 필요한 환생 횟수 */
+const tsNeed=n=>TS_RB+(n-1)*TS_STEP;
+const TS_NEED=9;function tsNeedX(){return 1+TS_NEED*(me.ts||0)}   /* 초월자: 레벨업에 필요한 경험치 1성 x10 · 2성 x19 · 3성 x28 */             /* n성이 되려면 필요한 환생 횟수 */
 const tsCan=()=>(me.rb||0)>=tsNeed((me.ts||0)+1)&&(me.tlv||0)>=TLV_MAX;
 const tsTag=()=>me.ts>0?`✦${me.ts} `:'';
 {const rx0=rbX;rbX=function(){return rx0()*Math.pow(TS_X,me.ts||0)}}
 function doTrans(){if(!tsCan())return;me.ts=(me.ts||0)+1;me.lvl=1;me.exp=0;me.tlv=0;me.texp=0;recalc();me.hp=me.maxHp;me.mp=me.maxMp;refreshSkills();buildSkillBar();hudKey='';persist();
-  towerPost();toast(`✦ 초월자 ${me.ts}성!`,6000);sys(`✦ 초월자 ${me.ts}성이 됐어요! 공격력·최대 체력 영구 ×${Math.pow(TS_X,me.ts).toFixed(2)} · 초월의 신전 ${me.ts*TT_PER}단계까지 열림. 레벨은 Lv.1부터, 환생 횟수·장비·전직·펫은 그대로예요.`);try{news({k:'ts',d:me.ts})}catch(e){}
+  towerPost();toast(`✦ 초월자 ${me.ts}성!`,6000);sys(`✦ 초월자 ${me.ts}성이 됐어요! 공격력·최대 체력 영구 ×${Math.pow(TS_X,me.ts).toFixed(2)} · 초월의 신전 ${me.ts*TT_PER}단계까지 열림. 레벨은 Lv.1부터, 환생 횟수·장비·전직·펫은 그대로예요. 이제부터 필요한 경험치 ×${tsNeedX()} — 레벨이 쉽게 안 올라요.`);try{news({k:'ts',d:me.ts})}catch(e){}
   for(let k=0;k<16;k++)fxs.push({k:'ring',x:me.x,y:me.y,t:-k*.07,dur:1.4,col:k%2?'#ffe28a':'#ffffff',r:30+k*36});burst(me.x,me.y-12,300,['#ffe28a','#ffffff','#9ad8ff'],320,1.6,2,-60);flashT=1;flashCol='#fff6d8';shakeT=1.2;edgeT=2.5;edgeCol='#ffe28a';renderAdv()}
 let tsConfirm=0;
 {const r7=renderAdv7;renderAdv7=function(){r7();const g=$('advgrid');const n=(me.ts||0)+1,need=tsNeed(n),rb=me.rb||0;
   const el=document.createElement('div');el.className='pet';el.style.gridTemplateColumns='1fr';el.style.gridColumn='1/-1';el.style.borderColor='#ffe28a';
   const nm=document.createElement('div');nm.className='nm';nm.style.color='#ffe28a';nm.style.fontSize='19px';nm.textContent=`✦ 초월자 ${n}성`+(me.ts?` (지금 ${me.ts}성)`:'');
-  const sm=document.createElement('small');sm.style.whiteSpace='pre-line';sm.textContent=`환생 ${need}회 + Lv.3000에 초월할 수 있어요 (지금 환생 ${rb}회).\n초월하면 레벨이 Lv.1로 돌아가요. 환생 횟수·장비·가방·전직·펫·특성은 그대로예요.\n성마다 영구 보너스: 공격력·최대 체력 ×${TS_X} (${n}성이면 ×${Math.pow(TS_X,n).toFixed(2)}), 이름 앞 ✦ 표시, 초월의 신전 ${n*TT_PER}단계까지 열림.\n다음 성은 환생 ${TS_STEP}회를 더 하면 돼요.`;
+  const sm=document.createElement('small');sm.style.whiteSpace='pre-line';sm.textContent=`환생 ${need}회 + Lv.3000에 초월할 수 있어요 (지금 환생 ${rb}회).\n초월하면 레벨이 Lv.1로 돌아가요. 환생 횟수·장비·가방·전직·펫·특성은 그대로예요.\n대신 초월자는 레벨 올리기가 아주 어려워요: 필요한 경험치 ×${1+TS_NEED*n} (${n}성).\n성마다 영구 보너스: 공격력·최대 체력 ×${TS_X} (${n}성이면 ×${Math.pow(TS_X,n).toFixed(2)}), 이름 앞 ✦ 표시, 초월의 신전 ${n*TT_PER}단계까지 열림.\n다음 성은 환생 ${TS_STEP}회를 더 하면 돼요.`;
   const b=document.createElement('button');b.type='button';b.className='btn sm';b.style.background='#ffe28a';b.style.color='#1b1530';
   if(!tsCan()){b.textContent=rb<need?`환생 ${need}회에 열려요 (${need-rb}회 남음)`:'Lv.3000에 열려요';b.disabled=true}
   else{b.textContent=tsConfirm?'정말 초월할까요? 한 번 더 누르면 Lv.1로 돌아가요':'초월하기';b.addEventListener('click',()=>{if(!tsConfirm){tsConfirm=1;renderAdv();setTimeout(()=>{tsConfirm=0},6000);return}tsConfirm=0;doTrans()})}
