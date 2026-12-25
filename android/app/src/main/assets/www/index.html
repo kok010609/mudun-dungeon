@@ -6807,10 +6807,11 @@ document.querySelectorAll('.pb').forEach(b=>{if(b.closest('.dpad'))return;
 });
 
 /* ---------- 화면 크기 ---------- */
+const ZOOM_K=.8;   /* 아기자기하게: PC 화면을 20% 멀리서 봐요 (모바일은 옵션의 '모바일 화면 크기'로) */
 const view={s:3,w:0,h:0};let dpr=1;const cam={x:0,y:0};
 const lightCv=document.createElement('canvas'),lctx=lightCv.getContext('2d');
 function resize(){
-  const W=innerWidth,H=innerHeight;view.s=W<640?2:W<1500?3:4;if(typeof mobileUI!=='undefined'&&mobileUI&&Math.min(W,H)<560){const dp=devicePixelRatio||1;view.s=Math.max(1,Math.round((typeof GFX!=='undefined'?GFX.mz:1.05)*dp*2)/2)/dp}
+  const W=innerWidth,H=innerHeight;view.s=Math.max(1,Math.round((W<640?2:W<1500?3:4)*ZOOM_K*2)/2);if(typeof mobileUI!=='undefined'&&mobileUI&&Math.min(W,H)<560){const dp=devicePixelRatio||1;view.s=Math.max(1,Math.round((typeof GFX!=='undefined'?GFX.mz:1.05)*dp*2)/2)/dp}
   view.w=Math.ceil(W/view.s);view.h=Math.ceil(H/view.s);
   cv.width=view.w;cv.height=view.h;cv.style.width=ov.style.width=view.w*view.s+'px';cv.style.height=ov.style.height=view.h*view.s+'px';
   lightCv.width=view.w;lightCv.height=view.h;
