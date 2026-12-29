@@ -7993,7 +7993,10 @@ const IMP_ST=[['fire',/불|화염|폭발|용암|메테오|유성|태양|fire|fla
 const IMP_CLS={knight:'slash',mage:'star',rogue:'slash',archer:'pierce',samurai:'slash',lancer:'pierce',shaman:'water',necro:'dark'},impStC={};
 const IMP_COL={fire:['#ff9a5a','#ffe07a'],ice:['#b8f0ff','#ffffff'],bolt:['#fff27a','#ffffff'],dark:['#c8a0ff','#7affc8'],holy:['#fff6c8','#ffd35a'],wind:['#b8ffd8','#ffffff'],earth:['#c8a070','#e8d0a0'],leaf:['#a8f08a','#ffb3d1'],poison:['#6ac82a','#a84ad8'],water:['#4ad8f0','#1a8ac8'],pierce:['#ffffff','#b8f0ff'],slash:['#ffffff','#ffb3d1'],star:['#fff2a8','#ffb3d1']};
 function impVar(){if(!me.skill||Date.now()-(me.skillAt||0)>=2500)return 0;let x=0;for(const ch of me.skill)x=(x*31+ch.charCodeAt(0))%9973;return x%3+(x%6)*10}
-function impStyle(){try{if(me.skill&&Date.now()-(me.skillAt||0)<2500){if(impStC[me.skill])return impStC[me.skill];const S=SKILLS.find(s=>s&&s.id===me.skill),tx=S?(S.name||'')+' '+(S.desc||'')+' '+S.id:'';let st='';for(const [k,re] of IMP_ST)if(re.test(tx)){st=k;break}return impStC[me.skill]=st||IMP_CLS[me.cls]||'star'}}catch(e){}return IMP_CLS[me.cls]||'star'}
+let impStOv='',impWinAt=0,impWinSt='';const impTxt={};try{for(const L of [KNIGHT_SKILLS,MAGE_SKILLS,ROGUE_SKILLS,ARCHER_SKILLS,SAM_SKILLS,LAN_SKILLS,SHA_SKILLS,NEC_SKILLS])for(const S of L)if(S&&S.id)impTxt[S.id]=(S.name||'')+' '+(S.desc||'')+' '+S.id}catch(e){}
+const IMP_PRE=[[/^(kn_|b_|k_)/,'slash'],[/^(s_|m_)/,'star'],[/^(r_|rg_)/,'slash'],[/^(q_|ar_)/,'pierce'],[/^(sam_|sm_)/,'slash'],[/^ln_/,'pierce'],[/^sh_/,'water'],[/^nc_/,'dark']];
+function impStyleOf(id){id=String(id);if(impStC[id])return impStC[id];const S=SKILLS.find(s=>s&&s.id===id),tx=impTxt[id]||(S?(S.name||'')+' '+(S.desc||'')+' '+id:id);let st='';for(const [k,re] of IMP_ST)if(re.test(tx)){st=k;break}if(!st)for(const [re,k] of IMP_PRE)if(re.test(id)){st=k;break}return impStC[id]=st||IMP_CLS[me.cls]||'star'}
+function impStyle(){if(impStOv)return impStOv;try{if(me.skill&&Date.now()-(me.skillAt||0)<2500){return impStyleOf(me.skill)}}catch(e){}return IMP_CLS[me.cls]||'star'}
 const IMP_PASTEL=['#ffb3d1','#fff2a8','#b8f0ff','#c8ffb8','#e0c8ff','#ffd0a8'];
 const IMP_HEART=[".o.o.","ooooo","ooooo",".ooo.","..o.."],IMP_STAR=["..o..","..o..","ooooo",".ooo.",".o.o."],IMP_FLAME=["..o..",".oo..",".ooo.","ooooo",".ooo."],IMP_GHOST=[".ooo.","o.o.o","ooooo","ooooo","o.o.o"],IMP_LEAF=["...oo",".oooo","oooo.","ooo..","o...."],IMP_ROCK=[".oo..","oooo.","ooooo",".ooo.","....."],IMP_SNOW=["o.o.o",".ooo.","ooooo",".ooo.","o.o.o"];
 function impShape(c,rows,X,Y,col,s){rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='o')rect(c,X+(x-2)*s,Y+(y-2)*s,s,s,col)}))}
@@ -8056,13 +8059,18 @@ function impOne2(c,st,X,Y,R,k,sd,v,ac){const e=1-Math.pow(1-Math.min(1,k*2.2),3)
   c.globalAlpha=A;if(!done)impOne(c,st,X,Y,R,k,sd,v,ac)}
 /* ---------- 모든 스킬에 새 임팩트 입히기: 스킬이 만드는 효과·투사체마다 속성 모양을 얹어요 ---------- */
 let impCasting=0;const impLong=[],IMP_PJ={fire:['#8a1a0a','#ff5a1a','#ffe07a'],bolt:['#1a4ac8','#7ad0ff','#ffffff'],ice:['#1a5a9a','#7ae0ff','#e0f8ff'],water:['#0a5a9a','#4ad8f0','#aef4ff'],poison:['#2a5a12','#6ac82a','#c8f07a'],earth:['#3a2616','#a8845a','#c8a070'],wind:['#6a7a8a','#e8f0f4','#ffffff'],dark:['#2a0a4a','#8a2ad8','#d85aff'],holy:['#c87a0a','#ffe07a','#ffffff'],pierce:['#1a6ad8','#4ad0ff','#ffffff'],slash:['#6a8ab8','#b8f0ff','#ffffff'],star:['#8a2ab8','#ff8af0','#ffffff'],leaf:['#2a7a2a','#a8f08a','#ffffff']};
-function impTag(o,proj,arr){try{if(!impCasting||!o||typeof o!=='object'||GFX.q===0)return;const st=impStyle();if(proj){o.ist=st;return}
-  if(typeof o.x!=='number'||typeof o.y!=='number')return;let x=o.x,y=o.y;if(Math.hypot(x-me.x,y-me.y)<8){const d=DIRV[me.skillAim||me.dir]||[0,1];x+=d[0]*26;y+=d[1]*22-8}
+function impTag(o,proj,arr){try{if(!o||typeof o!=='object'||GFX.q===0)return;const win=!impCasting&&arr&&Date.now()-impWinAt<1600;if(!impCasting&&!win)return;const st=win?impWinSt:impStyle();if(proj){o.ist=st;return}
+  if(typeof o.x!=='number'||typeof o.y!=='number')return;let x=o.x,y=o.y;if(impCasting&&!impStOvOther&&Math.hypot(x-me.x,y-me.y)<8){const d=DIRV[me.skillAim||me.dir]||[0,1];x+=d[0]*26;y+=d[1]*22-8}
   const R=Math.max(18,Math.min(46,(o.r||o.R||o.rad||26)*.8));if(IMP.length<40)IMP.push({st,v:impVar(),k:'star',x,y,t:0,dur:.6,r:9,R,col:'#ffffff'});
   if((o.dur||0)>1)impLong.push({o,arr,st,v:impVar(),R:R*.75,next:.5})}catch(e){}}
+let impStOvOther=0;
 {const u0=useSkill;useSkill=function(i){impCasting++;try{return u0(i)}finally{impCasting--}}}
+{const c0=castFx;castFx=function(id,x,y,dir,mine,col){const pv=impStOv,po=impStOvOther;impStOv=impStyleOf(id);impStOvOther=!(mine&&castOwner==null&&Math.hypot(x-me.x,y-me.y)<8);impCasting++;if(!impStOvOther){impWinAt=Date.now();impWinSt=impStOv}try{return c0(id,x,y,dir,mine,col)}finally{impCasting--;impStOv=pv;impStOvOther=po}}}
+/* 기본 공격: 쏘는 직업은 투사체 모양, 휘두르는 직업은 앞쪽에 칼자국·찌르기 */
+for(const nm of ['mageOrb','spiritShot','necroShot','archerShot']){try{const f0=eval(nm);const w=function(...a){const pv=impStOv;impStOv=IMP_CLS[{mageOrb:'mage',spiritShot:'shaman',necroShot:'necro',archerShot:'archer'}[nm]];impCasting++;try{return f0.apply(this,a)}finally{impCasting--;impStOv=pv}};eval(nm+'=w')}catch(e){}}
+let impAtkSeen=0;function impAtkTick(){if(!started||me.dead||GFX.q===0||!me.atkAt||me.atkAt===impAtkSeen)return;impAtkSeen=me.atkAt;if(!/^(knight|rogue|samurai|lancer)$/.test(me.cls))return;const d=DIRV[aimDir()]||[0,1];if(IMP.length<40)IMP.push({st:IMP_CLS[me.cls],v:(impAtkSeen>>4)%3,k:'star',x:me.x+d[0]*20,y:me.y-8+d[1]*18,t:0,dur:.3,r:6,R:13,col:'#ffffff'})}
 {const fp=fxs.push;fxs.push=function(...a){for(const o of a)impTag(o,false);return fp.apply(this,a)};const pp=projs.push;projs.push=function(...a){for(const o of a)impTag(o,true);return pp.apply(this,a)};
- const g0=gx;gx=function(o){impTag(o,o&&o.k==='proj');return g0(o)};
+ const g0=gx;gx=function(o){impTag(o,o&&o.k==='proj',GX);return g0(o)};
  for(const A of [samFx,S2,P2,KNFX,LX,GODFX]){const p0=A.push;A.push=function(...a){for(const o of a)impTag(o,false,A);return p0.apply(this,a)}}}
 function impLongTick(dt){for(let i=impLong.length-1;i>=0;i--){const L=impLong[i],o=L.o;if(!(o.t<(o.dur||0))||o.z&&o.z!==zoneId||(L.arr?!L.arr.includes(o):(!fxs.includes(o)&&!GX.includes(o)))){impLong.splice(i,1);continue}L.next-=dt;if(L.next<=0&&o.t>=0){L.next=.5;if(IMP.length<40)IMP.push({st:L.st,v:L.v,k:'star',x:o.x+(Math.random()-.5)*L.R,y:o.y+(Math.random()-.5)*L.R*.6,t:0,dur:.5,r:6,R:L.R,col:'#ffffff'})}}}
 function impProj(c,st,X,Y,ang,T){const [d,m,l]=IMP_PJ[st]||IMP_PJ.star,ca=Math.cos(ang),sa=Math.sin(ang),px=-sa,py=ca,fl=Math.sin(T*40)*1;
@@ -8079,7 +8087,7 @@ function impDraw(c){for(const f of IMP){const k=Math.min(1,f.t/f.dur),X=Math.rou
   else{const R=f.r*(.35+.65*k),[c1,c2]=IMP_COL[st]||IMP_COL.star;c.save();c.translate(X,Y);c.scale(1,.5);c.lineWidth=3;c.globalAlpha=Math.max(0,1-k);c.strokeStyle='#ffffff';c.beginPath();c.arc(0,0,R,0,6.2832);c.stroke();c.strokeStyle=c1;c.beginPath();c.arc(0,0,Math.max(1,R-4),0,6.2832);c.stroke();c.strokeStyle=c2;c.lineWidth=2;c.beginPath();c.arc(0,0,Math.max(1,R-8),0,6.2832);c.stroke();c.restore();
     c.globalAlpha=1;for(let n=0;n<5;n++){const a=n*1.257+f.sd;impOne2(c,st,Math.round(X+Math.cos(a)*f.r*.75),Math.round(Y+Math.sin(a)*f.r*.38),9,Math.min(1,k*1.1),f.sd+n,v,ac)}}}
   c.globalAlpha=1}
-{const r0=render;render=function(t){r0(t);const n=performance.now()/1000,dt=Math.min(.05,n-(impLast||n));impLast=n;try{impTick(dt);impLongTick(dt);impProjDraw(ctx);impDraw(ctx)}catch(e){}}}
+{const r0=render;render=function(t){r0(t);const n=performance.now()/1000,dt=Math.min(.05,n-(impLast||n));impLast=n;try{impAtkTick();impTick(dt);impLongTick(dt);impProjDraw(ctx);impDraw(ctx)}catch(e){}}}
 try{if(typeof window.claude?.hot?.snapshot==='function')window.claude.hot.snapshot(()=>({save:saveObj(),started,zone:zoneId}))}catch{}
 setMobile(mobileUI,false);
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
