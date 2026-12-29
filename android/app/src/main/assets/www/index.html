@@ -8054,12 +8054,32 @@ function impOne2(c,st,X,Y,R,k,sd,v,ac){const e=1-Math.pow(1-Math.min(1,k*2.2),3)
   else if(st==='pierce'&&v===2){impGlow(c,X,Y,R*1.3*e,'#3ad0ff',.35);impSpike(c,X,Y,2,R*.14*e,R*1.7*e*(1-k*.5),sd*.3,'#1a6ad8');impSpike(c,X,Y,2,R*.1*e,R*1.5*e*(1-k*.5),sd*.3,'#4ad0ff');impSpike(c,X,Y,2,R*.1*e,R*.8*e,sd*.3+1.571,'#4ad0ff');impSpike(c,X,Y,4,R*.06*e,R*.9*e*(1-k),sd*.3,'#ffffff');for(let i=0;i<6;i++){const a=i*1.047+sd,d=R*1.4*k;rect(c,Math.round(X+Math.cos(a)*d),Math.round(Y+Math.sin(a)*d),2,2,'#ffffff')}}
   else done=0;
   c.globalAlpha=A;if(!done)impOne(c,st,X,Y,R,k,sd,v,ac)}
+/* ---------- 모든 스킬에 새 임팩트 입히기: 스킬이 만드는 효과·투사체마다 속성 모양을 얹어요 ---------- */
+let impCasting=0;const impLong=[],IMP_PJ={fire:['#8a1a0a','#ff5a1a','#ffe07a'],bolt:['#1a4ac8','#7ad0ff','#ffffff'],ice:['#1a5a9a','#7ae0ff','#e0f8ff'],water:['#0a5a9a','#4ad8f0','#aef4ff'],poison:['#2a5a12','#6ac82a','#c8f07a'],earth:['#3a2616','#a8845a','#c8a070'],wind:['#6a7a8a','#e8f0f4','#ffffff'],dark:['#2a0a4a','#8a2ad8','#d85aff'],holy:['#c87a0a','#ffe07a','#ffffff'],pierce:['#1a6ad8','#4ad0ff','#ffffff'],slash:['#6a8ab8','#b8f0ff','#ffffff'],star:['#8a2ab8','#ff8af0','#ffffff'],leaf:['#2a7a2a','#a8f08a','#ffffff']};
+function impTag(o,proj,arr){try{if(!impCasting||!o||typeof o!=='object'||GFX.q===0)return;const st=impStyle();if(proj){o.ist=st;return}
+  if(typeof o.x!=='number'||typeof o.y!=='number')return;let x=o.x,y=o.y;if(Math.hypot(x-me.x,y-me.y)<8){const d=DIRV[me.skillAim||me.dir]||[0,1];x+=d[0]*26;y+=d[1]*22-8}
+  const R=Math.max(18,Math.min(46,(o.r||o.R||o.rad||26)*.8));if(IMP.length<40)IMP.push({st,v:impVar(),k:'star',x,y,t:0,dur:.6,r:9,R,col:'#ffffff'});
+  if((o.dur||0)>1)impLong.push({o,arr,st,v:impVar(),R:R*.75,next:.5})}catch(e){}}
+{const u0=useSkill;useSkill=function(i){impCasting++;try{return u0(i)}finally{impCasting--}}}
+{const fp=fxs.push;fxs.push=function(...a){for(const o of a)impTag(o,false);return fp.apply(this,a)};const pp=projs.push;projs.push=function(...a){for(const o of a)impTag(o,true);return pp.apply(this,a)};
+ const g0=gx;gx=function(o){impTag(o,o&&o.k==='proj');return g0(o)};
+ for(const A of [samFx,S2,P2,KNFX,LX,GODFX]){const p0=A.push;A.push=function(...a){for(const o of a)impTag(o,false,A);return p0.apply(this,a)}}}
+function impLongTick(dt){for(let i=impLong.length-1;i>=0;i--){const L=impLong[i],o=L.o;if(!(o.t<(o.dur||0))||o.z&&o.z!==zoneId||(L.arr?!L.arr.includes(o):(!fxs.includes(o)&&!GX.includes(o)))){impLong.splice(i,1);continue}L.next-=dt;if(L.next<=0&&o.t>=0){L.next=.5;if(IMP.length<40)IMP.push({st:L.st,v:L.v,k:'star',x:o.x+(Math.random()-.5)*L.R,y:o.y+(Math.random()-.5)*L.R*.6,t:0,dur:.5,r:6,R:L.R,col:'#ffffff'})}}}
+function impProj(c,st,X,Y,ang,T){const [d,m,l]=IMP_PJ[st]||IMP_PJ.star,ca=Math.cos(ang),sa=Math.sin(ang),px=-sa,py=ca,fl=Math.sin(T*40)*1;
+  impGlow(c,X,Y,11,m,.35);
+  if(st==='ice'||st==='pierce'){impPoly(c,[[X-ca*13,Y-sa*13],[X-ca*2+px*4,Y-sa*2+py*4],[X+ca*8,Y+sa*8],[X-ca*2-px*4,Y-sa*2-py*4]],d);impPoly(c,[[X-ca*10,Y-sa*10],[X-ca*2+px*2.6,Y-sa*2+py*2.6],[X+ca*6.5,Y+sa*6.5],[X-ca*2-px*2.6,Y-sa*2-py*2.6]],m);impPoly(c,[[X-ca*6,Y-sa*6],[X+px*1.2,Y+py*1.2],[X+ca*6,Y+sa*6]],l)}
+  else if(st==='wind'||st==='slash'){const p=[],q=[];for(let s=0;s<=8;s++){const a=ang-1.1+s/8*2.2,w=Math.sin(s/8*3.1416)*4.5;p.push([X-ca*6+Math.cos(a)*10,Y-sa*6+Math.sin(a)*10]);q.unshift([X-ca*6+Math.cos(a)*(10-w),Y-sa*6+Math.sin(a)*(10-w)])}impPoly(c,[...p,...q],d);impPoly(c,[...p,...q.map(([x,y],i)=>[(x+p[8-i][0]*2)/3,(y+p[8-i][1]*2)/3])],l)}
+  else if(st==='bolt'){let x=X-ca*14,y=Y-sa*14;for(let s=0;s<4;s++){const nx=X-ca*(10-s*4.6)+px*(s%2?3:-3)*(s<3?1:0)+px*fl,ny=Y-sa*(10-s*4.6)+py*(s%2?3:-3)*(s<3?1:0)+py*fl;linePx(c,x,y,nx,ny,d,1,4);linePx(c,x,y,nx,ny,'#ffe84a',1,2);x=nx;y=ny}impSpike(c,X+ca*4,Y+sa*4,4,1.5,5,T*10,l)}
+  else{const tl=st==='fire'||st==='holy'?15:10;impPoly(c,[[X-ca*tl+px*fl,Y-sa*tl+py*fl],[X+px*5,Y+py*5],[X+ca*5.5,Y+sa*5.5],[X-px*5,Y-py*5]],d);impPoly(c,[[X-ca*(tl-4)+px*fl,Y-sa*(tl-4)+py*fl],[X+px*3.6,Y+py*3.6],[X+ca*4.2,Y+sa*4.2],[X-px*3.6,Y-py*3.6]],m);impBlob(c,X,Y,4.6,d);impBlob(c,X,Y,3.8,m);impBlob(c,X+ca,Y+sa,2,l);
+    if(st==='earth'){impSpike(c,X,Y,3,3.5,5.5,T*8,d);impSpike(c,X,Y,3,2.6,4.4,T*8,m)}if(st==='poison'||st==='water'){impBlob(c,X-ca*9+px*3,Y-sa*9+py*3,1.5,m);impBlob(c,X-ca*13-px*2,Y-sa*13-py*2,1,l)}}}
+function impProjDraw(c){const T=performance.now()/1000;c.globalAlpha=1;for(const p of projs)if(p.ist)impProj(c,p.ist,Math.round(p.x-cam.x),Math.round(p.y-cam.y),p.ang!==undefined?p.ang:Math.atan2(p.vy||0,p.vx||1),T);
+  for(const f of GX)if(f.ist&&f.t>=0&&f.z===zoneId)impProj(c,f.ist,Math.round(f.x-cam.x),Math.round(f.y-cam.y),Math.atan2(f.vy||0,f.vx||1),T);c.globalAlpha=1}
 function impDraw(c){for(const f of IMP){const k=Math.min(1,f.t/f.dur),X=Math.round(f.x-cam.x),Y=Math.round(f.y-cam.y);if(f.sd===undefined)f.sd=Math.floor(Math.random()*997);const st=f.st||'star',v=(f.v||0)%10,ac=IMP_PASTEL[Math.floor((f.v||0)/10)%6];c.globalAlpha=1;
-  if(f.k==='star')impOne2(c,st,X,Y,f.r>7?19:13,k,f.sd,v,ac);
+  if(f.k==='star')impOne2(c,st,X,Y,f.R||(f.r>7?19:13),k,f.sd,v,ac);
   else{const R=f.r*(.35+.65*k),[c1,c2]=IMP_COL[st]||IMP_COL.star;c.save();c.translate(X,Y);c.scale(1,.5);c.lineWidth=3;c.globalAlpha=Math.max(0,1-k);c.strokeStyle='#ffffff';c.beginPath();c.arc(0,0,R,0,6.2832);c.stroke();c.strokeStyle=c1;c.beginPath();c.arc(0,0,Math.max(1,R-4),0,6.2832);c.stroke();c.strokeStyle=c2;c.lineWidth=2;c.beginPath();c.arc(0,0,Math.max(1,R-8),0,6.2832);c.stroke();c.restore();
     c.globalAlpha=1;for(let n=0;n<5;n++){const a=n*1.257+f.sd;impOne2(c,st,Math.round(X+Math.cos(a)*f.r*.75),Math.round(Y+Math.sin(a)*f.r*.38),9,Math.min(1,k*1.1),f.sd+n,v,ac)}}}
   c.globalAlpha=1}
-{const r0=render;render=function(t){r0(t);const n=performance.now()/1000,dt=Math.min(.05,n-(impLast||n));impLast=n;try{impTick(dt);impDraw(ctx)}catch(e){}}}
+{const r0=render;render=function(t){r0(t);const n=performance.now()/1000,dt=Math.min(.05,n-(impLast||n));impLast=n;try{impTick(dt);impLongTick(dt);impProjDraw(ctx);impDraw(ctx)}catch(e){}}}
 try{if(typeof window.claude?.hot?.snapshot==='function')window.claude.hot.snapshot(()=>({save:saveObj(),started,zone:zoneId}))}catch{}
 setMobile(mobileUI,false);
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
