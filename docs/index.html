@@ -7980,7 +7980,7 @@ HAND.down=[-6,-5];HAND.up=[6,-5];HAND.right=[5,-6];HAND.left=[-5,-6];
 /* ---------- 타격 임팩트: 별 섬광 + 고리, 여러 마리를 한 번에 때리면 바닥 충격파 ---------- */
 const IMP=[];let impLastSt='star',impHits=[],impWaveAt=0,impLast=0;
 {const h0=hitMon;hitMon=function(m,d,kx,ky,col){const dead0=m.dead,hp0=m.hp;h0(m,d,kx,ky,col);try{if(dead0||inDot||!started||GFX.q===0)return;const n=performance.now()/1000;
-  impHits.push([m.x,monCY(m)]);if(n-(m._impT||0)<.12||IMP.length>36)return;m._impT=n;const big=col==='#ffd35a'||isBossM(m);IMP.push({st:(impLastSt=impStyle()),v:impVar(),k:'star',x:m.x+(Math.random()-.5)*4,y:monCY(m),t:0,dur:big?.6:.48,r:big?9:6,col:col||'#ffffff'})}catch(e){}}}
+  impHits.push([m.x,monCY(m)]);if(n-(m._impT||0)<.12||IMP.length>36)return;m._impT=n;const pvO=impStOv;if(col&&impCompSt[col])impStOv=impCompSt[col];try{const big=col==='#ffd35a'||isBossM(m);IMP.push({st:(impLastSt=impStyle()),v:impVar(),k:'star',x:m.x+(Math.random()-.5)*4,y:monCY(m),t:0,dur:big?.6:.48,r:big?9:6,col:col||'#ffffff'})}finally{impStOv=pvO}}catch(e){}}}
 function impTick(dt){const n=performance.now()/1000;
   if(impHits.length>=3&&n-impWaveAt>.3){let cx=0,cy=0;for(const [x,y] of impHits){cx+=x;cy+=y}cx/=impHits.length;cy/=impHits.length;let R=0;for(const [x,y] of impHits)R=Math.max(R,Math.hypot(x-cx,y-cy));R=Math.min(110,R+16);
     impWaveAt=n;IMP.push({st:impLastSt,k:'wave',x:cx,y:cy+6,t:0,dur:.42,r:R,col:(typeof wCol==='function'&&wCol())||'#7ff0ff'});if(GFX.shake)kick(impHits.length>=6?4:2,.12);
@@ -8082,13 +8082,25 @@ function impProj(c,st,X,Y,ang,T){const [d,m,l]=IMP_PJ[st]||IMP_PJ.star,ca=Math.c
   else{const tl=st==='fire'||st==='holy'?15:10;impPoly(c,[[X-ca*tl+px*fl,Y-sa*tl+py*fl],[X+px*5,Y+py*5],[X+ca*5.5,Y+sa*5.5],[X-px*5,Y-py*5]],d);impPoly(c,[[X-ca*(tl-4)+px*fl,Y-sa*(tl-4)+py*fl],[X+px*3.6,Y+py*3.6],[X+ca*4.2,Y+sa*4.2],[X-px*3.6,Y-py*3.6]],m);impBlob(c,X,Y,4.6,d);impBlob(c,X,Y,3.8,m);impBlob(c,X+ca,Y+sa,2,l);
     if(st==='earth'){impSpike(c,X,Y,3,3.5,5.5,T*8,d);impSpike(c,X,Y,3,2.6,4.4,T*8,m)}if(st==='poison'||st==='water'){impBlob(c,X-ca*9+px*3,Y-sa*9+py*3,1.5,m);impBlob(c,X-ca*13-px*2,Y-sa*13-py*2,1,l)}}}
 function impProjDraw(c){const T=performance.now()/1000;c.globalAlpha=1;for(const p of projs)if(p.ist)impProj(c,p.ist,Math.round(p.x-cam.x),Math.round(p.y-cam.y),p.ang!==undefined?p.ang:Math.atan2(p.vy||0,p.vx||1),T);
+  for(const q of mprojs)impProj(c,impColSt(q.col),Math.round(q.x-cam.x),Math.round(q.y-cam.y),Math.atan2(q.vy||0,q.vx||1),T);
   for(const f of GX)if(f.ist&&f.t>=0&&f.z===zoneId)impProj(c,f.ist,Math.round(f.x-cam.x),Math.round(f.y-cam.y),Math.atan2(f.vy||0,f.vx||1),T);c.globalAlpha=1}
-function impDraw(c){for(const f of IMP){const k=Math.min(1,f.t/f.dur),X=Math.round(f.x-cam.x),Y=Math.round(f.y-cam.y);if(f.sd===undefined)f.sd=Math.floor(Math.random()*997);const st=f.st||'star',v=(f.v||0)%10,ac=IMP_PASTEL[Math.floor((f.v||0)/10)%6];c.globalAlpha=1;
+/* ---------- 동료·몬스터·보스 공격에도 새 임팩트 ---------- */
+const impColC={},impCompSt={};try{const M={rock:'earth',dew:'water',wind:'wind'};for(const id in COMP_DEF)if(COMP_DEF[id].col)impCompSt[COMP_DEF[id].col]=M[id]||'star'}catch(e){}
+function impColSt(col){if(typeof col!=='string'||col[0]!=='#'||col.length<7)return 'dark';if(impColC[col])return impColC[col];const n=parseInt(col.slice(1,7),16),r=(n>>16)/255,g=((n>>8)&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let st;
+  if(d<.12)st=mx>.8?'holy':'wind';else{let hu=mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4;hu*=60;st=hu<20||hu>=335?'fire':hu<48?(mx<.75?'earth':'fire'):hu<70?'bolt':hu<160?'poison':hu<200?'ice':hu<250?'water':'dark'}return impColC[col]=st}
+const impWarnSeen=new Set();
+function impFoeTick(){if(GFX.q===0){impWarnSeen.clear();return}for(const w of warns)impWarnSeen.add(w);
+  for(const w of impWarnSeen){if(warns.includes(w))continue;impWarnSeen.delete(w);if(!(w.t>=w.dur))continue;const st=impColSt(w.col),v=Math.floor(Math.random()*3);
+    if(w.kind==='line'&&w.len){for(let s=1;s<=4;s++)if(IMP.length<44)IMP.push({st,v,k:'star',x:w.x+Math.cos(w.ang)*w.len*s/5,y:w.y+Math.sin(w.ang)*w.len*s/5,t:-s*.04,dur:.55,r:9,R:20,col:'#ffffff'})}
+    else if(w.kind==='donut'){for(let s=0;s<6;s++)if(IMP.length<44)IMP.push({st,v,k:'star',x:w.x+Math.cos(s*1.047)*(w.r+(w.r0||0))/2,y:w.y+Math.sin(s*1.047)*(w.r+(w.r0||0))/2*.8,t:0,dur:.55,r:9,R:24,col:'#ffffff'})}
+    else{const R=Math.max(18,Math.min(50,(w.r||24)*.7));if(IMP.length<44)IMP.push({st,v,k:'star',x:w.x,y:w.y,t:0,dur:.6,r:9,R,col:'#ffffff'});if((w.r||0)>50)for(let s=0;s<5;s++)if(IMP.length<44)IMP.push({st,v,k:'star',x:w.x+Math.cos(s*1.257)*w.r*.6,y:w.y+Math.sin(s*1.257)*w.r*.45,t:-.06,dur:.5,r:6,R:16,col:'#ffffff'})}}}
+{const hp0=hurtPlayer;hurtPlayer=function(d,fx,fy){const r=hp0(d,fx,fy);try{if(r&&GFX.q!==0&&IMP.length<44)IMP.push({st:'slash',v:1,k:'star',x:me.x+(Math.random()-.5)*6,y:me.y-9,t:0,dur:.3,r:6,R:11,col:'#ffffff'})}catch(e){}return r}}
+function impDraw(c){for(const f of IMP){if(f.t<0)continue;const k=Math.min(1,f.t/f.dur),X=Math.round(f.x-cam.x),Y=Math.round(f.y-cam.y);if(f.sd===undefined)f.sd=Math.floor(Math.random()*997);const st=f.st||'star',v=(f.v||0)%10,ac=IMP_PASTEL[Math.floor((f.v||0)/10)%6];c.globalAlpha=1;
   if(f.k==='star')impOne2(c,st,X,Y,f.R||(f.r>7?19:13),k,f.sd,v,ac);
   else{const R=f.r*(.35+.65*k),[c1,c2]=IMP_COL[st]||IMP_COL.star;c.save();c.translate(X,Y);c.scale(1,.5);c.lineWidth=3;c.globalAlpha=Math.max(0,1-k);c.strokeStyle='#ffffff';c.beginPath();c.arc(0,0,R,0,6.2832);c.stroke();c.strokeStyle=c1;c.beginPath();c.arc(0,0,Math.max(1,R-4),0,6.2832);c.stroke();c.strokeStyle=c2;c.lineWidth=2;c.beginPath();c.arc(0,0,Math.max(1,R-8),0,6.2832);c.stroke();c.restore();
     c.globalAlpha=1;for(let n=0;n<5;n++){const a=n*1.257+f.sd;impOne2(c,st,Math.round(X+Math.cos(a)*f.r*.75),Math.round(Y+Math.sin(a)*f.r*.38),9,Math.min(1,k*1.1),f.sd+n,v,ac)}}}
   c.globalAlpha=1}
-{const r0=render;render=function(t){r0(t);const n=performance.now()/1000,dt=Math.min(.05,n-(impLast||n));impLast=n;try{impAtkTick();impTick(dt);impLongTick(dt);impProjDraw(ctx);impDraw(ctx)}catch(e){}}}
+{const r0=render;render=function(t){r0(t);const n=performance.now()/1000,dt=Math.min(.05,n-(impLast||n));impLast=n;try{impAtkTick();impFoeTick();impTick(dt);impLongTick(dt);impProjDraw(ctx);impDraw(ctx)}catch(e){}}}
 try{if(typeof window.claude?.hot?.snapshot==='function')window.claude.hot.snapshot(()=>({save:saveObj(),started,zone:zoneId}))}catch{}
 setMobile(mobileUI,false);
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
